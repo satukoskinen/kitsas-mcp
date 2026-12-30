@@ -1,0 +1,48 @@
+name: Tekninen selvitys
+description: Selvitä toteutettavuus tai vertaile vaihtoehtoja ennen päätöstä.
+labels: ["research"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Kirjoita otsikkoon tutkittava kysymys ilman erillistä tunnistetta. Käytä vain julkista synteettistä aineistoa. Älä liitä oikeita tositteita, kirjanpitoja tai salaisuuksia.
+  - type: textarea
+    id: kysymys
+    attributes:
+      label: Tutkimuskysymys
+      description: Mitä päätöstä varten tietoa tarvitaan?
+      placeholder: Voiko avustaja hakea saldoja turvallisesti, kun kirjanpito on auki Kitsaassa?
+    validations:
+      required: true
+  - type: textarea
+    id: tausta
+    attributes:
+      label: Tausta ja rajaus
+      description: Mitä jo tiedetään, mitä vaihtoehtoja harkitaan ja mikä jää selvityksen ulkopuolelle?
+  - type: textarea
+    id: riippuvuudet
+    attributes:
+      label: Riippuvuudet
+      description: Viittaa tarvittaviin aiempiin selvityksiin tai toteutuksiin GitHub-numeroilla.
+  - type: textarea
+    id: menetelma
+    attributes:
+      label: Menetelmä ja vertailuperusteet
+      description: Miten koe toistetaan? Kuvaa aineisto, ympäristöt, mittarit ja tilanteet, joissa ratkaisu hylätään.
+    validations:
+      required: true
+  - type: textarea
+    id: kriteerit
+    attributes:
+      label: Hyväksymiskriteerit
+      description: Mitkä havainnot riittävät päätökseen? Myös perusteltu suositus luopua ratkaisusta on hyväksyttävä tulos.
+      placeholder: |
+        - [ ] Tulokset ja rajoitteet on kirjattu jokaisesta tutkitusta vaihtoehdosta.
+        - [ ] Suositus perustuu havaintoihin ja avoimet kysymykset on yksilöity.
+    validations:
+      required: true
+  - type: textarea
+    id: tulos
+    attributes:
+      label: Tulosten dokumentointi
+      description: Minne päätös, perustelut, toisto-ohjeet ja mahdolliset jatkotoimet kirjataan?

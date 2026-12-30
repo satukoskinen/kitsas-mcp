@@ -1,0 +1,54 @@
+name: Toteutustehtävä
+description: Rajaa yhden PR:n ominaisuus, korjaus, refaktorointi tai dokumentaatiomuutos.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Kirjoita otsikkoon tehtävä ilman erillistä tunnistetta. Käytä esimerkeissä vain julkista synteettistä aineistoa. Älä liitä oikeita tositteita, kirjanpitoja tai salaisuuksia.
+  - type: textarea
+    id: tavoite
+    attributes:
+      label: Tavoite
+      description: Mitä käyttäjä tai kehittäjä voi tehdä, kun tehtävä on valmis?
+    validations:
+      required: true
+  - type: textarea
+    id: tausta
+    attributes:
+      label: Tausta
+      description: Miksi muutos tarvitaan? Linkitä tarvittaessa suunnitelman asianomaiseen kohtaan.
+  - type: textarea
+    id: toteutus
+    attributes:
+      label: Toteutus
+      description: Kuvaa muutettavat osat, vaatimukset ja vaikutukset yhteensopivuuteen tai tietosuojaan.
+    validations:
+      required: true
+  - type: textarea
+    id: rajaus
+    attributes:
+      label: Rajaus
+      description: Mikä jää tämän PR:n ulkopuolelle?
+  - type: textarea
+    id: riippuvuudet
+    attributes:
+      label: Riippuvuudet
+      description: Viittaa edellytyksenä oleviin GitHub-tiketteihin numerolla.
+      placeholder: "Edellyttää tikettiä #2."
+  - type: textarea
+    id: kriteerit
+    attributes:
+      label: Hyväksymiskriteerit
+      description: Kirjoita havaittavat tulokset Markdown-tehtävälistana.
+      placeholder: |
+        - [ ] Käyttäjä näkee ehdotuksen viennit ja lähdetositteen rinnakkain.
+        - [ ] Hylkäys säilyttää alkuperäisen kirjanpidon ennallaan.
+    validations:
+      required: true
+  - type: textarea
+    id: testaus
+    attributes:
+      label: Testaus
+      description: Miten tulos todennetaan? Mainitse tarvittavat alustat, aineisto ja virhetilanteet.
+    validations:
+      required: true
