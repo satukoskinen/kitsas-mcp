@@ -55,7 +55,7 @@ Avaa lähde tositteen viereen. Tarkista päivämäärä, tilit, summat ja ALV-k�
 
 - **Tallenna ja jatka myöhemmin** säilyttää kommenttisi luonnoksina. Voit kommentoida yksittäistä tositetta tai koko erää. Avustaja ei näe keskeneräisiä kommentteja.
 - **Lähetä korjauspyynnöt** antaa avustajan luettavaksi kaikki kyseiselle versiolle lähettämäsi kommentit.
-- **Hylkää** sulkee erän ja säilyttää lähdeaineiston.
+- **Hylkää** sulkee erän ja säilyttää lähdeaineiston. Voit hylätä tallennetun erän myös korjauspyynnön lähettämisen jälkeen tai kesken valmistelun. Myöhemmin saapuva korjaus ei avaa hylättyä erää uudelleen.
 - **Hyväksy ja kirjaa** koskee koko näytettyä versiota. Toiminto on käytössä vasta kirjaavassa julkaisussa. Tarkista kohde ja täsmäytys vielä ennen hyväksyntää.
 
 ## Korjausten jatkaminen

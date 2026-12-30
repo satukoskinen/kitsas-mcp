@@ -132,6 +132,8 @@ Tarkista asiakirjan oikeudet jokaisella pyynnöllä. Metatietojen luku ei myönn
 | `posting_failed` | Kirjaus jäi varmasti tekemättä tai transaktio peruttiin. Näytä syy ja ohjaa käyttäjä takaisin Kitsaan katselmointiin. |
 | `result_unknown` | Älä yritä kirjausta uudelleen. Odota Kitsaan selvitystä. |
 
+Jos käyttäjä on hylännyt erän, torju uusi versio myös pohjaversion täsmätessä. Palauta `success=false`, `status=rejected`, virhekoodi `BATCH_REJECTED` ja `retry_policy=do_not_retry`. Testaa hylkäys sekä ennen korjauksen aloittamista että kesken valmistelun. Varmista, ettei myöhästynyt korjaus lisää versiota tai avaa erää uudelleen.
+
 Kun tilakysely onnistuu, mahdollinen aiemman kirjauksen virhe palautuu kentässä `data.posting_error`. Kyselyn omat `errors` pysyvät tyhjinä ja MCP:n `isError` on epätosi. Odotuksen normaali aikakatkaisu palauttaa viimeisimmän tilan ja `data.timed_out: true`. Se ei muuta erän tilaa.
 
 ### Turvallinen uusinta
@@ -144,7 +146,7 @@ Kun tilakysely onnistuu, mahdollinen aiemman kirjauksen virhe palautuu kentäss�
 | `reauthorize` | Pyydä käyttäjää vahvistamaan kohde ja yhteys uudelleen. |
 | `do_not_retry` | Älä toista operaatiota. |
 
-MCP-sovitin luo jokaiselle muutospyynnölle yksilöllisen `idempotency_key`-avaimen ja välittää sen CLI:lle. Suorassa CLI-käytössä avaimen luo CLI, ellei kutsuja anna sitä. Ennen lähetystä avaimen antava komponentti tallentaa sen, kohteen, asiakasprofiilin ja operaation pysyvästi suojattuun paikalliseen lokiin. Älä tallenna lokiin tositteita tai tunnuksia kirjautumista varten. Jos tallennus epäonnistuu, älä lähetä pyyntöä.
+MCP-sovitin luo jokaiselle muutospyynnölle yksilöllisen `idempotency_key`-avaimen ja välittää sen CLI:lle. Suorassa CLI-käytössä avaimen luo CLI, ellei kutsuja anna sitä. Ennen lähetystä avaimen antava komponentti tallentaa sen, kohteen, työtilan tunnisteen, asiakasprofiilin, operaation ja pyynnön sisältötiivisteen pysyvästi suojattuun paikalliseen lokiin. Älä tallenna lokiin tositteita tai tunnuksia kirjautumista varten. Jos tallennus epäonnistuu, älä lähetä pyyntöä.
 
 Uuden keskustelun tai prosessin alussa tarkista saman asiakkaan ja kohteen avoimet operaatiot voimassa olevalla luvalla. Hae tulos avaimella ennen uutta lähetystä. Merkitse operaatio selvitetyksi vasta, kun tulos on varmistunut. Älä poista avoimia merkintöjä aikarajan perusteella. Säilytä Kitsaan puolella avain ja tulos koko työtilan elinkaaren ajan. Työtilan poistamisen jälkeen vanhoja pyyntöjä ei saa uusia automaattisesti.
 
@@ -152,9 +154,24 @@ Kitsas tarkistaa oikeudet ja kohteen jokaisella kutsulla. Se tallentaa avaimen, 
 
 Jos vastaus katoaa, selvitä tulos avaimella myös silloin, kun erätunnistetta ei vielä saatu. Käytä tähän `proposals status --idempotency-key` -hakua tai vastaavaa MCP-tilakyselyä. Kun sama pyyntö saapuu samalla avaimella, palauta aiemman operaation tulos ilman uutta muutosta. Hae erän nykytila erikseen. Hylkää samalla avaimella lähetetty eri sisältö koodilla `IDEMPOTENCY_CONFLICT`. Korjattu ehdotus on uusi pyyntö omalla avaimellaan.
 
+### Avaimella tehdyn tilakyselyn tulos
+
+Palauta operaation tila kentässä `data.operation_status`. Kenttä `status` kuvaa edelleen erää ja on `null`, jos erää ei tunneta.
+
+| Operaation tila | Toiminta |
+|---|---|
+| `completed` | Palauta tallennettu tulos. Älä lähetä pyyntöä uudelleen. |
+| `in_progress` | Desktop käsittelee avainta jo. Palauta `check_status_first` ja tarkista tila myöhemmin. |
+| `not_found` | Desktop vahvisti samasta työtilasta, ettei avaimella ole keskeneräistä käsittelyä eikä tallennettua tulosta. Palauta `safe_retry` vain alla kuvatuin ehdoin. |
+| `unknown` | Käsittelyä tai historiaa ei voitu tarkistaa luotettavasti. Estä uusinta ja selvitä tila. |
+
+Desktop käsittelee saman avaimen varaukset, tilakyselyt ja tuloksen tarkistukset järjestyksessä. Varaa avain ennen käsittelyä ja vapauta se vasta, kun tallennus tai peruminen on varmistunut. Selvitä kesken jääneet transaktiot käynnistyksen jälkeen ennen kuin palautat `not_found`. Yhteysvirhe, puuttuva lupa tai vaihtunut työtila ei ole näyttö avaimen puuttumisesta.
+
+Jos prosessi katkesi ennen lähetystä, `not_found` sallii uusinnan samalla avaimella vain alkuperäisessä työtilassa voimassa olevilla oikeuksilla. Tarkista, että kohde, operaatio ja sisältötiiviste vastaavat paikallista merkintää. Jos alkuperäistä pyyntöä ei voi muodostaa täsmälleen uudelleen, keskeytä ja pyydä käyttäjää selvittämään tilanne. Myös viiveellä saapuva alkuperäinen pyyntö käy läpi saman avaintarkistuksen.
+
 Tuntematon tulos ei tarkoita, että mitään ei tallennettu. Älä aloita uutta yritystä uudella avaimella epäselvän tuloksen kiertämiseksi. Lopullisen kirjauksen toistuminen estetään lisäksi kirjanpidon pysyvällä tuontitunnisteella. Avustaja ei voi käynnistää kirjaamista.
 
-Testaa CLI:n ja MCP:n vastaavuus onnistumisessa, varoituksessa ja virheessä. Katkaise yhteys myös tallennuksen ja vastauksen välissä. Varmista, että sama avain ei tuota toista erää, muuttunut sisältö hylätään ja onnistunut tilakysely erottaa epäonnistuneen kirjauksen vahvistetusta.
+Testaa CLI:n ja MCP:n vastaavuus onnistumisessa, varoituksessa ja virheessä. Keskeytä prosessi heti avaimen paikallisen tallennuksen jälkeen ennen lähetystä. Tarkista, että uusi prosessi saa vastauksen `not_found` ja voi lähettää saman pyynnön samalla avaimella. Kokeile myös tilakyselyä käsittelyn aikana, viivästynyttä alkuperäistä pyyntöä sekä katkosta tallennuksen ja vastauksen välissä. Varmista, että sama avain ei tuota toista erää, muuttunut sisältö hylätään ja onnistunut tilakysely erottaa epäonnistuneen kirjauksen vahvistetusta.
 
 ## Miten avustaja saa tiedon päätöksestä?
 

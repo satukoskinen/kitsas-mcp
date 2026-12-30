@@ -33,6 +33,14 @@ Valitse tehtävä [GitHubin työjonosta](https://github.com/satukoskinen/kitsas-
 
 Käytä kehityksessä vain synteettistä aineistoa. Pidä oikeat kirjanpidot, tositteet, työtilat ja varmistukset repon ulkopuolella.
 
+### Kitsaan työpöytäsovelluksen kääntäminen
+
+1. Asenna Qt 6.4 tai uudempi (kaikki ominaisuudet Qt 6.8:sta alkaen) ja [projektin käyttämät Qt-moduulit](kitsas/kitsas.pri), kuten Qt PDF, Qt WebEngine ja Qt 5 Core Compatibility.
+2. Tarkista [alustakohtaiset riippuvuudet](kitsas/kitsas.pro). Linuxissa tarvitset libzipin kehitystiedostot. Windowsissa tarkista OpenJPEG-kirjaston polut.
+3. Avaa [kitsasproject.pro](kitsasproject.pro) Qt Creatorissa, valitse työpöytäympäristön Qt 6 -käännöskokoonpano ja erillinen käännöshakemisto. Käännä `kitsas`-aliprojekti. Pelkän sovelluksen voi avata myös suoraan tiedostosta [kitsas/kitsas.pro](kitsas/kitsas.pro).
+
+CLI:n Nix-kehitysympäristö toteutetaan erikseen [tiketissä #2](https://github.com/satukoskinen/kitsas-mcp/issues/2).
+
 ## Alkuperäinen ohjelmisto ja lisenssi
 
 Alkuperäisen Kitsaan ylläpitäjä on Arto Hyvättinen. Kitsas Oy ei tarjoa tukea tälle muokatulle ohjelmistolle. Forkia koskevat kysymykset ja virheraportit kuuluvat tämän repon työjonoon.

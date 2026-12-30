@@ -139,7 +139,7 @@ Jokaisella erällä on pysyvä tunniste ja ensimmäistä seuraavat versiot viitt
 }
 ```
 
-Erällä on työnkulun tila ja yksi aktiivinen versio. Version sisältö on muuttumaton. Kun uusi versio tallennetaan, aiempi merkitään korvatuksi (`superseded`). Tämä on version ominaisuus, erän tila näkyy erikseen. Tarkista pohjaversio ja vaihda aktiivinen versio samassa ehdotuskannan transaktiossa. Jos kaksi avustajaa lähettää korjauksen samasta pohjasta, jälkimmäinen saa virheen `REVISION_CONFLICT` ja hakee nykytilan.
+Erällä on työnkulun tila ja yksi aktiivinen versio. Version sisältö on muuttumaton. Kun uusi versio tallennetaan, aiempi merkitään korvatuksi (`superseded`). Tämä on version ominaisuus, erän tila näkyy erikseen. Tarkista erän tila ja pohjaversio sekä vaihda aktiivinen versio samassa ehdotuskannan transaktiossa. Jos käyttäjä ehti hylätä erän, torju myöhästynyt korjaus koodilla `BATCH_REJECTED` myös pohjaversion täsmätessä. Jos kaksi avustajaa lähettää korjauksen samasta pohjasta, jälkimmäinen saa virheen `REVISION_CONFLICT` ja hakee nykytilan.
 
 Käyttäjä voi pyytää korjausta yksittäiseen tositteeseen tai koko erään. Korjaus tai aiempaan ehdotukseen palaaminen luo uuden version ja mitätöi aiemman hyväksynnän. Hylkäys säilyttää käyttäjän lähdetiedostot. Historiaan jää tieto siitä, mitä muutettiin ja miksi.
 
@@ -171,6 +171,8 @@ stateDiagram-v2
     Katselmoitavana --> Korjattava: Käyttäjä lähettää korjauspyynnöt
     Korjattava --> Valmistelussa: Avustaja aloittaa uuden version
     Katselmoitavana --> Hylatty: Käyttäjä hylkää
+    Korjattava --> Hylatty: Käyttäjä hylkää
+    Valmistelussa --> Hylatty: Käyttäjä hylkää
     Katselmoitavana --> Hyvaksytty: Käyttäjä hyväksyy
     Hyvaksytty --> Katselmoitavana: Käyttäjä peruu hyväksynnän ennen kirjausta
     Hyvaksytty --> Kirjataan: Palautuspiste tarkistettu
