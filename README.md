@@ -16,6 +16,8 @@ Ensimmäisessä versiossa käyttäjä käynnistää Kitsaan ja avaa kirjanpidon.
 
 ## Dokumentaatio
 
+[Esimerkki Osuuskunta](docs/mcp/ESIMERKKI.md) sisältää ohjeet synteettisen kirjanpidon ja PDF-tiliotteen luontiin sekä eristettyihin testeihin.
+
 ### Alkuperäinen Kitsas
 
 [Kitsas 5.12:n arkkitehtuurikatselmointi](docs/kitsas/ARKKITEHTUURIKATSELMOINTI.md) kuvaa lähtöversion lähdekoodin, nykyiset rajapinnat ja tallennuksen rajoitukset.
