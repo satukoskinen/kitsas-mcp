@@ -41,7 +41,7 @@ Käytä kehityksessä vain synteettistä aineistoa. Pidä oikeat kirjanpidot, to
 2. Tarkista [alustakohtaiset riippuvuudet](kitsas/kitsas.pro). Linuxissa tarvitset libzipin kehitystiedostot. Windowsissa tarkista OpenJPEG-kirjaston polut.
 3. Avaa [kitsasproject.pro](kitsasproject.pro) Qt Creatorissa, valitse työpöytäympäristön Qt 6 -käännöskokoonpano ja erillinen käännöshakemisto. Käännä `kitsas`-aliprojekti. Pelkän sovelluksen voi avata myös suoraan tiedostosta [kitsas/kitsas.pro](kitsas/kitsas.pro).
 
-CLI:n Nix-kehitysympäristö toteutetaan erikseen [tiketissä #2](https://github.com/satukoskinen/kitsas-mcp/issues/2).
+[CLI:n käännösohje](cli/README.md) kuvaa erillisen komentorivityökalun ja lukitun Nix-ympäristön. Aja repon juuresta `nix develop -c bash tools/check-qt.sh`.
 
 ## Alkuperäinen ohjelmisto ja lisenssi
 
