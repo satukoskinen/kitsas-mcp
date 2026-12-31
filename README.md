@@ -2,7 +2,7 @@
 
 Kitsas-MCP on [Kitsaasta](https://github.com/artoh/kitupiikki) muokattu, itsenäinen kehitysversio. Tavoitteena on valmistella paikallisen kirjanpidon tositteet tekoälyavustajan kanssa ja tarkistaa ne tämän forkin Kitsas-työpöytäsovelluksessa.
 
-**Projektin tila** · Tässä vaiheessa fork sisältää Kitsaan 5.12 lähdekoodin ja MCP:n suunnitelmat. Asennettavaa MCP-sovellusta ei vielä ole. Ensimmäiset kehitystehtävät ovat [esimerkkikirjanpito](https://github.com/satukoskinen/kitsas-mcp/issues/1) ja [CLI:n käännösympäristö](https://github.com/satukoskinen/kitsas-mcp/issues/2).
+**Projektin tila** · [Esimerkkikirjanpito](https://github.com/satukoskinen/kitsas-mcp/issues/1) ja [CLI:n käännösympäristö](https://github.com/satukoskinen/kitsas-mcp/issues/2) ovat valmiit. Asennettavaa MCP-sovellusta ei vielä ole. [Kehityspolku](docs/mcp/ROADMAP.md) kuvaa seuraavat kokeet ja tehtävien riippuvuudet.
 
 ## Suunniteltu työnkulku
 
