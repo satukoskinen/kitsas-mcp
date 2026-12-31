@@ -44,7 +44,13 @@ Ensimmäisen version ehdotus. CLI:n etuliite on `kitsas-cli`. Desktop tarkistaa 
 | `drafts update` | `drafts_update` | Omalle muuttamattomalle luonnokselle yksilöidyt korjaukset ja pakollinen `expectedVersion` |
 | `operations get` | `operations_get` | Kirjoituksen tulos alkuperäisellä `operationKey`-avaimella |
 
-Haut edellyttävät kohdekohtaista lukuoikeutta. Palauta listoilta enintään 100 tulosta kerrallaan ja sido jatkokohdistin istuntoon ja hakuehtoihin. Avustaja laskee mahdollisen saldoennusteen erikseen lisäämällä kirjattuun saldoon vain vielä luonnoksina olevien tapahtumien vaikutuksen. Tarkista tilat uudelleen ennen täsmäytystä.
+Haut edellyttävät kohdekohtaista lukuoikeutta. Palauta listoilta enintään 100 tulosta kerrallaan ja sido jatkokohdistin istuntoon ja hakuehtoihin.
+
+`balances_get` palauttaa vain kirjatun saldon. Luonnoksia ei lisätä siihen. Tarkista valmistelussa tiliotteen oma saldolaskelma ja tapahtumien kohdistukset. Vertaa kirjattua saldoa tiliotteen loppusaldoon vasta viimeistelyn jälkeen samalta tililtä ja päivältä.
+
+```json
+{"apiVersion":1,"requestId":"r3","sessionId":"s1","ok":true,"result":{"account":"1910","date":"2027-01-31","balanceCents":98740,"currency":"EUR"}}
+```
 
 ## Liitteen siirto avustajalta Kitsaaseen
 
@@ -88,11 +94,27 @@ Desktop palauttaa CLI:lle yhden versionoidun vastauksen. CLI kirjoittaa JSONin s
 
 `ok` kertoo kutsun onnistumisen. Tarkista erikseen työn tila. `draft` tarkoittaa tallennettua luonnosta, `posted` tarkistettua kirjausta ja `deleted` todennettua poistoa. Muissa tai epäselvissä tiloissa palauta `other` tai `unknown` ja estä muokkaus. Omistajuusvirhe antaa `ACCESS_DENIED`, muuttunut versio `CONFLICT`, päättynyt luonnostila `NOT_DRAFT` ja puuttuva varmistus `BACKUP_REQUIRED`.
 
+Avoimen luonnoksen tallentamaton käyttäjämuutos antaa `DRAFT_IN_USE`. Älä yritä automaattisesti uudelleen. Tarkista [avoimen luonnoksen tila](TAVOITEARKKITEHTUURI.md#avoimen-luonnoksen-suojaaminen) jokaisella kirjoituskerralla, vaikka edellinen haku olisi palauttanut `editable: true`.
+
 ## Turvallinen uusinta
 
-Tallenna avain ennen lähettämistä. Desktop sitoo sen pysyvästi asiakkaaseen, kohteeseen ja pyynnön sisältöön. Sama avain ja sisältö palauttavat aiemman tuloksen, muuttunut sisältö antaa `KEY_CONFLICT`. Korjaus saa uuden avaimen. Tarkista myös lähderivin aiempi käyttö yli istuntojen ja eri avaimilla. Pysäytä mahdolliset kaksoiskappaleet myös päällekkäisillä tiliotteilla käyttäjän selvitettäviksi.
+Tallenna avain ennen lähettämistä. Desktop sitoo sen pysyvästi asiakkaaseen, kohteeseen ja pyynnön sisältöön. Vertaa operaation tyyppiä, työjaksoa, kohdetositetta, lähderiviä, tositetietoja, vientejä, liitteiden tiivisteitä ja odotettua versiota. Jätä `requestId`, `sessionId`, lähetysaika ja kuljetuksen tekniset tiedot vertailun ulkopuolelle. Saman avaimen käyttö muuttuneella sisällöllä antaa `KEY_CONFLICT`. Korjaus saa uuden avaimen. Tarkista myös lähderivin aiempi käyttö yli istuntojen ja eri avaimilla. Pysäytä mahdolliset kaksoiskappaleet myös päällekkäisillä tiliotteilla käyttäjän selvitettäviksi.
 
-Katkon jälkeen todenna kohde ja asiakas uudestaan. Hae operaation tila ennen muutoksia.
+Katkon jälkeen todenna kohde ja asiakas uudestaan ja tarkista voimassa olevat luvat. Hae operaation tila komennolla `operations get`. Tilakysely ei käynnistä kirjoitusta. Yhteyskatko ei yksin osoita epäonnistumista.
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending: Ensimmäinen pyyntö
+    pending --> succeeded: Tallennus vahvistettu
+    pending --> notApplied: Muutosta ei tehty
+    pending --> unknown: Tulos epäselvä
+    notApplied --> pending: Sallittu uusinta
+    unknown --> succeeded: Tallennus todennettu
+    unknown --> notApplied: Tallentamattomuus todennettu
+    succeeded --> [*]
+```
+
+Desktop varaa avaimen atomisesti ensimmäisellä yrityksellä. Saman avaimen ja sisällön toistuva kirjoituspyyntö palauttaa operaation tilan tai aiemman tuloksen. Ainoa poikkeus on `notApplied`. Tarkista silloin kaikki kirjoitusehdot uudelleen ja salli vain yhden rinnakkaisen pyynnön siirtää tila atomisesti takaisin tilaan `pending`. Muut pyynnöt palauttavat ajantasaisen tilan suorittamatta kirjoitusta.
 
 | Tulos | Jatko |
 |---|---|

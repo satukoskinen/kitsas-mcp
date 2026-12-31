@@ -48,6 +48,7 @@ Säilytä yhteensopivuus Kitsaan kanssa. Lue tehtävän kannalta olennaiset osat
 
 - Luonnos muuttaa aktiivista paikallista kirjanpitoa. Varmista palautuspiste ennen ensimmäistä muutosta. Suojaa myöhemmät kirjaukset palautumisessa.
 - Desktop pakottaa luonnostilan. Salli avustajalle vain sen omien, käyttäjän muuttamattomien luonnosten luonti ja korjaus. Tarkista omistajuus, nykytila, liitteiden sisältötiivisteet ja versio tallennuksen yhteydessä.
+- Suojaa avoimen luonnoksen tallentamattomat muutokset. Tarkista ladattu versio atomisesti myös käyttäjän tallentaessa tai valitessa Valmis.
 - Varaa muokkaus käsin, poisto ja Valmis käyttäjälle Kitsaassa. Älä tarjoa avustajalle hyväksyntää, kirjaamista tai kirjatun tositteen muuttamista.
 - Selvitä epäselvä tulos ennen uusintaa. Testaa katkot, osittainen onnistuminen, ristiriidat ja tuplien esto.
 - Avustaja lukee ja tulkitsee käyttäjän sille antaman aineiston omassa ympäristössään. Pidä PDF-luku ja OCR poissa ensiversion MCP- ja CLI-rajapinnoista. Välitä alkuperäiset liitteet tavuina. Desktop ei avaa asiakkaan tiedostopolkuja eikä käynnistä pilvituontia.

@@ -49,12 +49,21 @@ sequenceDiagram
     M-->>A: draft v1
     A->>M: Korjaa selite versioon v1
     M->>C: drafts update
-    C->>D: Tarkista versio ja korjaa
+    C->>D: Korjaa vain versio v1
+    break Käyttäjällä on tallentamattomia muutoksia
+        D-->>C: DRAFT_IN_USE
+        C-->>M: DRAFT_IN_USE
+        M-->>A: DRAFT_IN_USE
+        A-->>U: Korjaus keskeytyi, tarkista oma muokkauksesi
+    end
+    Note over D: Tarkista v1 ja tallenna korjaus atomisesti
+    D-->>U: Avustaja päivitti luonnosta, näytä v2
     D-->>C: Tallennettu v2
     C-->>M: draft v2
     M-->>A: draft v2
     A-->>U: Korjaus tallennettu
-    U->>D: Tarkista ja valitse Valmis
+    U->>D: Tarkista v2 ja valitse Valmis
+    Note over D: Kirjaa vain jos v2 on edelleen nykyinen versio
     D-->>U: Kirjauksen tulos
     U->>A: Tarkista lopputulos
     A->>M: Hae työn nykytila
@@ -72,6 +81,12 @@ sequenceDiagram
     A-->>U: Tosite 12 on kirjanpidossa ja saldo täsmää
 ```
 
+### Täsmäytys kahdessa vaiheessa
+
+**Valmistelussa** avustaja tarkistaa, että tiliotteen alkusaldo ja tapahtumien summa tuottavat tiliotteen loppusaldon. Se vertaa jokaista riviä luonnoksiin ja kirjauksiin ja ilmoittaa puuttuvista tai mahdollisesti kahteen kertaan käsitellyistä tapahtumista.
+
+**Viimeistelyn jälkeen** avustaja hakee tilin 1910 kirjatun saldon päivältä 31.1.2027 ja vertaa sitä tiliotteeseen. Jos tapahtumia on yhä luonnoksina, täsmäytys on kesken.
+
 Tarkista Kitsaassa, että kuitti liittyy samaan tapahtumaan vain kerran. Viennit ovat debet 8560 ja kredit 1910, kumpikin 12,60 €. Kun muita tapahtumia ei ole, vertaa kirjauksen jälkeen pankkitilin saldoa tiliotteeseen. Odotettu tulos on 1 000,00 € − 12,60 € = 987,40 €. Esimerkin tunnisteet ovat havainnollistavia.
 
 ## Jos työ keskeytyy
@@ -80,6 +95,8 @@ Tarkista Kitsaassa, että kuitti liittyy samaan tapahtumaan vain kerran. Viennit
 |---|---|
 | Kuitista ei saa tekstiä eikä avustaja pysty tulkitsemaan kuvaa | Anna tiedot keskustelussa tai toimita tekstillinen kuitti. Vahvista täsmäytys ennen tallennusta. |
 | Kuitti on vaihtunut | Pyydä avustajaa lukemaan uusi kuitti ja tarkistamaan kohdistus. |
+| Luonnos on auki ja muokkauksesi on kesken | Avustajan korjaus keskeytyy. Säilytä oma työsi ja viimeistele itse tai hylkää omat muutoksesi ennen uutta korjauspyyntöä. |
+| Näkymä vanhentui ennen Valmis-toimintoa | Kirjaus estetään. Vertaa keskeneräistä työtäsi uusimpaan versioon ennen jatkamista. |
 | Muokkasit itse tai poistit luonnoksen | Viimeistele itse tai jätä poistettu tosite pois. Avustaja ei korvaa muutostasi eikä luo poistettua uudelleen. |
 | Valitsit jo Valmis | Avustaja tarkistaa tilan. Mahdollinen korjaus tehdään Kitsaassa. |
 | Yhteys katkesi tallennuksessa | Avaa sama kohde ja selvitä [operaation tulos](RAJAPINNAT.md#turvallinen-uusinta). Jatka vain selvitettyjä rivejä. |

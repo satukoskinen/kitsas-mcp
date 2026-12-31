@@ -48,6 +48,14 @@ Desktop säilyttää pysyvän sidoksen kohteen, valtuutetun asiakkaan, työjakso
 
 Sarjallista tarkistus ja tallennus muiden kirjoitusten kanssa. Vertaa pyynnön versiota sekä viimeksi avustajan tallentamaa versiota nykyiseen tositteeseen vienteineen ja liitteineen. Myös käyttäjän muokkaus ja poisto on havaittava. Uudelleenluku ei anna avustajalle oikeutta ylikirjoittaa käsin muutettua luonnosta. Jos jatkuvuutta ei voi osoittaa esimerkiksi palautuksen jälkeen, estä muutos. Avustajalla ei ole poisto- tai viimeistelytoimintoa.
 
+### Avoimen luonnoksen suojaaminen
+
+Desktop tarkistaa saman tositteen kaikki avoimet näkymät juuri ennen avustajan korjausta. Huomioi myös aktiiviseen kenttään kirjoitettu teksti ja keskeneräinen liitteen tallennus. Jos käyttäjällä on tallentamattomia muutoksia, palauta `DRAFT_IN_USE` ja säilytä syöte. Jo tallennettu käyttäjän muutos antaa `CONFLICT` myös uuden haun jälkeen.
+
+Jos näkymä on muuttamaton, sovita tallennus ja näkymän päivitys yhteen niin, ettei väliin tuleva syöte katoa. Päivitä näkymä vasta vahvistetun tallennuksen jälkeen ja näytä ilmoitus ”Avustaja päivitti luonnosta”. Jos turvallinen päivitys ei onnistu, säilytä käyttäjän syöte ja merkitse näkymä vanhentuneeksi.
+
+Vertaa ladattua versiota tallennettuun versioon samassa transaktiossa muutoksen kanssa myös käyttäjän tallentaessa, poistaessa tai valitessa Valmis. Vanhentuneesta näkymästä ei saa kirjoittaa. Säilytä keskeneräinen työ ja pyydä käyttäjää tarkistamaan uusin versio ennen jatkamista.
+
 ## Keskeytys ja palautuminen
 
 Avustaja vertaa aineistoaan Desktopin palauttamiin töihin ja erottaa valmistuneet, epäselvät ja aloittamattomat rivit. Selvitä epäselvä tulos [operaatioavaimella](RAJAPINNAT.md#turvallinen-uusinta). Säilytä lähteet erillään irrallisista liitteistä, jotka Kitsas voi poistaa suljettaessa.

@@ -23,7 +23,22 @@ Yksi käyttäjä, paikallinen kirjanpito, olemassa olevat tilit ja tavalliset uu
 3. **Aineiston luku.** Vertaa [lukutapoja](RAJAPINNAT.md#lukutavan-valinta) tunnetuilla synteettisillä riveillä, tekstillisillä, skannatuilla ja sekasisältöisillä PDF-sivuilla sekä kuittikuvilla. Mittaa oikein tunnistetut kentät, väärät kohdistukset ja epävarmoiksi jääneet rivit erikseen. Testaa avustajan ympäristössä mallit kuvatuella ja ilman. Kokeile liitteen vaihtumista, kansion ulkopuolelle osoittavaa linkkiä, kokorajoja ja sitä, ettei aineistoa lähetetä ulkopuolisille palveluille.
 4. **Suuri kirjanpito.** Kasvata kantaa samalla työmäärällä. Mittaa muistihuippu, varmistusaika, levytila, lukituksen kesto ja käyttöliittymän reagointi. Päätä hyväksymisrajat lähtömittausten perusteella ennen tuotantokoetta.
 
+### Hyväksymiskokeet
+
+Toteuta kokeet synteettisellä aineistolla eristetyssä ympäristössä. Keskeytä suoritus kilpailevien toimintojen välissä hallitusti, jotta tapahtumajärjestys voidaan toistaa.
+
+- [ ] Avustajan korjaus päivittää muuttamattoman avoimen näkymän versiosta v1 versioon v2 ja näyttää ilmoituksen.
+- [ ] Käyttäjän keskeneräinen syöte säilyy myös aktiivisessa kentässä. Avustaja saa vastauksen `DRAFT_IN_USE`, eikä kanta muutu.
+- [ ] Kun v2 on tallennettu, vanhasta v1-näkymästä tehty tallennus tai Valmis ei korvaa sitä eikä kadota käyttäjän syötettä.
+- [ ] Katkaise yhteys vahvistetun tallennuksen jälkeen ennen vastausta. Sama pyyntö palauttaa alkuperäisen tuloksen ilman toista tositetta tai liitettä.
+- [ ] Lähetä tilasta `notApplied` kaksi samanlaista uusintaa yhtä aikaa. Vain yksi kirjoitus toteutuu. Muuttunut sisältö samalla avaimella antaa `KEY_CONFLICT`.
+- [ ] Hae tulos saman asiakkaan uudessa valtuutetussa istunnossa uusilla kutsu- ja istuntotunnisteilla. Epäselvä tulos estää uusinnan.
+- [ ] Esimerkin tilin 1910 kirjattu saldo on 100 000 senttiä myös palvelumaksun ollessa luonnos.
+- [ ] Valmis-toiminnon jälkeen kirjattu saldo on 98 740 senttiä ja vastaa tiliotetta, kun muita tapahtumia ei ole.
+
 ## Myöhempi kehitys
+
+Mahdollinen saldoennuste edellyttää, että Desktop laskee kirjatun saldon ja luonnosten vaikutuksen samasta tietokannan tilannekuvasta. Näin kesken laskennan viimeistelty tosite huomioidaan kerran.
 
 Selvitä tarvittaessa pilvikirjanpidon oikeudet, tallennuksen takuut ja palautuminen (#44). Muita mahdollisuuksia ovat Desktopin käynnistäminen käyttäjän luvalla, erillinen taustapalvelu, tapahtumailmoitukset ja aineiston tarjoaminen Kitsaasta avustajalle. Arvioi vasta silloin lähteiden selaus, sivukohtaiset luvat ja kuvien palauttaminen MCP:n kautta.
 
