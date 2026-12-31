@@ -1,45 +1,32 @@
 # Kitsas-MCP:n kehityspolku
 
-Ensimmäinen tavoite on osoittaa rajattu yhteys käynnissä olevaan Kitsaaseen. Seuraavaksi näytetään yhden tositteen valmistelu ja korjaaminen ilman kirjanpidon muutoksia. Kirjaaminen oikeaan aineistoon otetaan käyttöön vasta, kun turvallinen tallennus ja palautuminen on osoitettu. Katso [tavoitearkkitehtuuri](TAVOITEARKKITEHTUURI.md) ja [ensimmäinen yhteyskoe](RAJAPINNAT.md#ensimmäinen-yhteyskoe).
+## Ensimmäinen versio
 
-## Toteutusvaiheet
+Yksi käyttäjä, paikallinen kirjanpito, olemassa olevat tilit ja tavalliset uudet euromääräiset tositteet liitteineen. Aloita arvonlisäverottomasta tapahtumasta. Estä tukemattomat tilanteet. Käyttäjä viimeistelee tositteet yksitellen Kitsaassa. Maksaminen, reskontran hoito ja kirjattujen tositteiden muuttaminen eivät kuulu avustajan oikeuksiin.
 
-[GitHub Issues](https://github.com/satukoskinen/kitsas-mcp/issues) on työjono. Alla ovat ehdotetut tavoitteet. Linkit vievät nykyisiin milestoneihin, joiden nimet ja tiketit päivitetään työjonon katselmoinnissa.
+[Työjonon](https://github.com/satukoskinen/kitsas-mcp/issues) nykyiset kuvaukset vaativat katselmoinnin. Taulukko ehdottaa rajauksia nykyisiin välitavoitteisiin. GitHubin tikettejä ei ole tällä suunnitelmalla muutettu.
 
-| Vaihe | Toteutettava kokonaisuus | Hyväksymiskoe |
-|---|---|---|
-| [M0 – Projektin perusta](https://github.com/satukoskinen/kitsas-mcp/milestone/1) | Kokeile komentoa `kitsas-cli status` käynnissä olevan Kitsaan kautta. Selvitä oikeudet, tuontitunnisteet ja yhteisen ytimen rajat. | Osoita asiakkaiden erottelu peräkkäisissä CLI-prosesseissa. Testaa lukitus, eristys ja tunnisteiden säilyminen synteettisellä aineistolla. |
-| [M1 – Kitsas Core](https://github.com/satukoskinen/kitsas-mcp/milestone/2) | Irrota yhteinen ydin ja toteuta rajatut haut, lähtötietojen seuranta ja palautettava varmistus. | Väärä kohde ja vanhentunut tieto havaitaan. Varmistus palautuu liitteineen ja vastaa kirjauksen lähtötilaa. |
-| [M2 – Kirjausehdotukset](https://github.com/satukoskinen/kitsas-mcp/milestone/3) | Tallenna ehdotus erilliseen kantaan ja näytä se Kitsaassa. | Käyttäjä näkee PDF:n, kaksi vientiä ja saldovaikutuksen. Kirjanpito säilyy ennallaan. |
-| [M3 – Katselmointi ja turvallinen kirjaaminen](https://github.com/satukoskinen/kitsas-mcp/milestone/4) | Testaa korjaukset, hyväksyntä ja erän tallennus synteettisessä kannassa. | Toisen tositteen liitevirhe peruu koko erän. Uusinta katkoksen jälkeen ei lisää tuplia. |
-| [M4 – MCP ja kuukauden kirjanpito](https://github.com/satukoskinen/kitsas-mcp/milestone/5) | Yhdistä MCP, versiohistoria, korjauspyynnöt, rajattu odotus ja kuukausitäsmäytys. | Testaa luonnosten yksityisyys, jatkaminen katkoksen jälkeen, odotuksen aikakatkaisu, versioerot ja rivien kohdistukset. |
-| [M5 – Pilottijulkaisu](https://github.com/satukoskinen/kitsas-mcp/milestone/6) | Paketoi muokattu Kitsas, CLI ja MCP kolmelle alustalle. | Synteettinen katselmointi toimii. Ehdotuksia ei voi kirjata pilotissa. |
-| [M6 – Ensimmäinen tuotantojulkaisu](https://github.com/satukoskinen/kitsas-mcp/milestone/7) | Ota hyväksytty kirjaaminen käyttöön tuetuissa paikallisissa kirjanpidoissa. | Oikeuksien erottelu, kuitti ja palautus on testattu kaikilla tuetuilla alustoilla. Suuri synteettinen kirjanpito läpäisee suorituskykytestin. |
+| Vaihe | Tavoite ja tarkistettavat tiketit |
+|---|---|
+| [M0](https://github.com/satukoskinen/kitsas-mcp/milestone/1) | Käytä #1:n aineistoa ja #2:n CLI:tä. Kokeile luonnoksen elinkaari Desktopissa ja [ensimmäinen yhteys](RAJAPINNAT.md#ensimmäinen-yhteyskoe). Tarkista #4–#7, #42 ja #43 kokeiden perusteella. |
+| [M1](https://github.com/satukoskinen/kitsas-mcp/milestone/2) | Rajaa #45, #15 ja #16 välttämättömiin tarkistuksiin ja yhden tositteen tallennukseen. Sovi #46:n IPC, #27:n luvat ja #49:n rajaus alkuperäisten liitteiden siirtoon ennen kirjoituspolkua. Varmista kohde, varmistus ja lähtötiedot (#10–#13). |
+| [M2](https://github.com/satukoskinen/kitsas-mcp/milestone/3) | Suuntaa #14, #17, #23, #28 ja #48 luonnoksen tunnistukseen, tallennukseen, avaamiseen ja työjakson hallintaan. Käytä Kitsaan nykyistä näkymää. |
+| [M3](https://github.com/satukoskinen/kitsas-mcp/milestone/4) | Arvioi #18–#22 ja #50 uudelleen. Testaa käsin muuttaminen, Valmis, poisto, liitevirhe, katko ja turvallinen uusinta yksi tosite kerrallaan. |
+| [M4](https://github.com/satukoskinen/kitsas-mcp/milestone/5) | Yhdistä #26 ja #47 CLI:hin. Kohdista #24:n rivit luonnoksiin ja tarkista #25:n täsmäytys. Rajaa #51 nykytilan hakuun. Palaute annetaan keskustelussa. |
+| [M5](https://github.com/satukoskinen/kitsas-mcp/milestone/6) | Testaa #29–#34 synteettisellä aineistolla Linuxissa, macOS:ssä ja Windowsissa. Käy läpi [käyttäjän työnkulku](KAYTTOONOTTO.md) asennuksesta loppusaldoon. |
+| [M6](https://github.com/satukoskinen/kitsas-mcp/milestone/7) | Sovita #35–#38 ja #52 paikallisten luonnosten tuotantokäyttöön. Osoita palautuminen, käyttäjän muutosten säilyminen ja suorituskyky ennen julkaisua. |
 
-### Palautuspisteen vastaavuus (M1)
+## Avoimet kokeet
 
-Selvitä, miten Kitsas tunnistaa palautuspisteen luonnin jälkeen tehdyt muutokset kirjoitustransaktion alussa. Tee kokeessa käsin kirjaus varmistuksen ja transaktion välissä. Varmista, että Kitsas keskeyttää erän ennen ensimmäistä vientiä ja säilyttää käsin tehdyn kirjauksen. Vaadi uusi palautuspiste ja tarkista hyväksynnän voimassaolo uudelleen. Testaa myös muuttumaton lähtötila. Osoita vastaavuus ennen kirjaamisen käyttöönottoa.
+1. **Luonnoksen vaikutukset.** Eristä käyttäjäprofiili ja viimeksi avattujen tiedostojen lista ennen käynnistystä. Käytä #1:n testimenetelmää ja erillisiä synteettisiä kopioita. Vertaa lähtötilaa, tallennusta, uudelleenavausta, käsin korjausta ja eri kopioissa poistoa sekä Valmis-toimintoa. Kirjaa jokaisessa vaiheessa saldot, päivä- ja pääkirja, ALV-raportti, reskontra, numerointi, liitteet ja kauden sulkemisen onnistuminen. Lisää erilliset ALV- ja reskontratapaukset. Pelkkä avauskoe ei osoita näitä vaikutuksia.
+2. **Katkot ja varmistus.** Muuta kohdetta varmistuksen jälkeen ennen ensimmäistä kirjoitusta. Odota keskeytystä ja uutta varmistusta. Tarkista [liitteiden kohdistamisen](../../kitsas/sqlite/routes/tositeroute.cpp#L397) ja [transaktion vahvistamisen](../../kitsas/sqlite/routes/tositeroute.cpp#L432) virheet. Nykyinen toteutus ei tarkista kummankaan kutsun paluuarvoa. Osoita virhetilanteet testeillä ja muuta tallennusta vain tarvittavilta osin. Katkaise tallennus ennen liitettä ja vahvistuksen jälkeen ennen vastausta. Tarkista myös seuraavan rivin epäonnistuminen, tunnisteiden säilyminen, käsin tehty myöhempi kirjaus ja palautus erilliseen tiedostoon.
+3. **Aineiston luku.** Vertaa [lukutapoja](RAJAPINNAT.md#lukutavan-valinta) tunnetuilla synteettisillä riveillä, tekstillisillä, skannatuilla ja sekasisältöisillä PDF-sivuilla sekä kuittikuvilla. Mittaa oikein tunnistetut kentät, väärät kohdistukset ja epävarmoiksi jääneet rivit erikseen. Testaa avustajan ympäristössä mallit kuvatuella ja ilman. Kokeile liitteen vaihtumista, kansion ulkopuolelle osoittavaa linkkiä, kokorajoja ja sitä, ettei aineistoa lähetetä ulkopuolisille palveluille.
+4. **Suuri kirjanpito.** Kasvata kantaa samalla työmäärällä. Mittaa muistihuippu, varmistusaika, levytila, lukituksen kesto ja käyttöliittymän reagointi. Päätä hyväksymisrajat lähtömittausten perusteella ennen tuotantokoetta.
 
-### Suuren kirjanpidon suorituskyky (M6)
+## Myöhempi kehitys
 
-Mittaa [suurten kirjanpitojen](TAVOITEARKKITEHTUURI.md#suuret-kirjanpidot) käsittelyä kasvattamalla synteettistä kirjanpitoa ja pitämällä ehdotuserä samana. Määritä lähtömittausten perusteella hyväksymisrajat muistihuipulle, valmistelu- ja varmistusajalle, kirjoituslukituksen kestolle ja levytilalle ennen hyväksymiskoetta. Kirjaa aineistokoot, testiympäristö ja tulokset. Edellytä rajojen alittamista ennen tuotantojulkaisua.
+Selvitä tarvittaessa pilvikirjanpidon oikeudet, tallennuksen takuut ja palautuminen (#44). Muita mahdollisuuksia ovat Desktopin käynnistäminen käyttäjän luvalla, erillinen taustapalvelu, tapahtumailmoitukset ja aineiston tarjoaminen Kitsaasta avustajalle. Arvioi vasta silloin lähteiden selaus, sivukohtaiset luvat ja kuvien palauttaminen MCP:n kautta.
 
-## Ensimmäisen julkaisun rajat
+### Vaihtoehto erilliselle katselmoinnille
 
-Yksi käyttäjä, paikallinen kirjanpito, olemassa olevat tilit ja uudet tavalliset euromääräiset tositteet liitteineen. Ensimmäinen koe on arvonlisäveroton. Estä tukemattomat tilanteet. Vanhojen tositteiden muokkaus, maksaminen, reskontra, pilvikirjanpito, automaattiset korjauskirjaukset ja ristiriitojen automaattinen yhdistäminen jäävät myöhemmäksi.
-
-## Jatkokehitys
-
-Seuraaville kehitysehdotuksille ei ole sovittu aikataulua tai toteutusjärjestystä. MCP käyttäisi jatkossakin vain CLI:tä.
-
-### Kitsaan automaattinen käynnistys
-
-CLI voisi käyttäjän luvalla käynnistää työpöytäsovelluksen ja odottaa yhteyden valmistumista. Käyttäjä valitsisi edelleen kirjanpidon ja hyväksyisi yhteyden.
-
-### Erillinen taustapalvelu
-
-Palvelu voisi mahdollistaa rajatut haut ja ehdotusten valmistelun työpöytäsovelluksen ollessa suljettuna. Ensin on ratkaistava yhteyden omistus, lukitukset, tunnistautuminen ja käyttöoikeuksien peruminen. Kirjauserän hyväksyntä säilyisi käyttäjällä Kitsaassa.
-
-### Tapahtumailmoitukset
-
-CLI voisi tarjota komennon `events subscribe`, jonka kautta MCP välittäisi tilamuutoksia ilmoituksia tukeville asiakasohjelmille. Ilmoitus ei takaa uuden avustajavuoron käynnistymistä. Tallennettu tila säilyy ensisijaisena tietolähteenä.
+Jos valmistelu ei saa muuttaa kirjanpitoa lainkaan tai usean tarkastajan pitää kommentoida samoja versioita, voidaan palata [aiempaan arkkitehtuuriin](https://github.com/satukoskinen/kitsas-mcp/blob/c6b73b31/docs/mcp/TAVOITEARKKITEHTUURI.md). Erillinen ehdotuskanta säilyttäisi versiohistorian ja sisäiset kommentit. Kirjausehdotukset-näkymässä käyttäjä hyväksyisi tarkistetun version. Jos koko erä täytyy hyväksyä ja kirjata atomisesti, Desktopin tulisi tarkistaa lähtötila uudelleen ja tallentaa kaikki tositteet liitteineen yhdessä transaktiossa. Tämä vaatisi oman tallennuksen, käyttöliittymän ja palautumiskokeet.

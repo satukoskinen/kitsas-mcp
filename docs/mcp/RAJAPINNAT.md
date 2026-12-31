@@ -8,7 +8,7 @@ Desktop tunnistaa asiakkaan ja kohteen ennen tietojen palauttamista. Sido peräk
 
 - Valitse Desktop-instanssi yksiselitteisesti. Jos valinta on epäselvä, pyydä käyttäjää ratkaisemaan se. Erota avustajien luvat ja peru ne toisistaan riippumatta.
 - Neuvottele yhteensopiva protokollaversio ennen ensimmäistä pyyntöä. Hylkää tuntematon pääversio. Määrittele ja testaa pyyntöjen, vastausten ja jonon kokorajat ennen pilottia.
-- Sivuta haut ja siirrä suuret liitteet osissa. Rajaa rinnakkaiset pyynnöt ja käsittele saman erän muutokset järjestyksessä. Käytä tietokantayhteyttä sen omistavassa säikeessä. Testaa käyttöliittymän reagointi pitkän haun aikana.
+- Sivuta haut ja siirrä liitteet rajatuissa osissa. Rajaa rinnakkaiset pyynnöt ja käsittele saman tositteen muutokset järjestyksessä. Käytä tietokantayhteyttä sen omistavassa säikeessä. Testaa käyttöliittymän reagointi pitkän haun aikana.
 - Keskeytä odotus tai jonossa oleva työ asiakkaan irrotessa. Yhteyden katkeaminen ei todista kirjoituksen perumista. Selvitä keskeneräisen muutoksen tulos ennen uusintaa.
 
 ### Ensimmäinen yhteyskoe
@@ -30,161 +30,75 @@ Selvitä yhteyskokeessa, miten Desktop todentaa CLI-prosessin taustalla olevan a
 
 ## MCP:n kautta tarjottavat CLI-toiminnot
 
-| Toiminto | Avustajalle sallittu sisältö |
-|---|---|
-| Kirjanpidon tunnistus | Valitun yrityksen tiedot, skeema ja tilikaudet |
-| Rajatut haut | Tilit, kohdennukset, saldot, tositteet, viennit ja liitteiden metatiedot |
-| Valmistelu | Uusi erä, uusi versio, lähdeaineiston kohdistus ja tarkistukset |
-| Katselmointi | Erojen haku, katselmointipyyntö, käyttäjän korjauspyynnöt ja rajattu tilatieto |
+Ensimmäisen version ehdotus. CLI:n etuliite on `kitsas-cli`. Desktop tarkistaa oikeudet myös suoraan käytetyltä CLI:ltä. Kirjoituspyynnön JSON kulkee vakiosyötteessä. MCP ei suorita vapaamuotoisia komentorivejä.
 
-Palauta versioitu JSON ja vakaa virhekoodi sekä CLI:ssä virheelle nollasta poikkeava paluuarvo. Järjestä tositteet päivämäärän ja tunnisteen mukaan, sivuta kyselyssä ja erottele luonnokset kirjatuista tositteista. Testaa saman päivän tositteiden sivutus ja CLI:n ja MCP:n tulosten vastaavuus.
-
-Avustaja ei voi vaihtaa kohdetta, suorittaa mielivaltaista SQL:ää, hyväksyä, kirjata tai palauttaa erää. Rajaa myös avustajan muut tiedosto- ja komentotulkkioikeudet. Pelkkä työkalulistan rajaaminen ei riitä, jos avustaja pääsee muokkaamaan kirjanpitoa suoraan. Salli vain synteettinen kokeilu, kunnes eristys on osoitettu.
-
-## Aineiston haku
-
-| CLI | MCP | Sallittu toiminto |
+| CLI | MCP | Rajaus ja tulos |
 |---|---|---|
-| `documents list` | `list_documents` | Sivuta käyttäjän valitsemat asiakirjat. |
-| `documents info` | `get_document_info` | Hae asiakirjan tyyppi, koko ja sisältötunniste. |
-| `documents read` | `read_document` | Lue sallittu osa sisällöstä tunnisteella. |
-| `documents text` | `get_document_text` | Palauta saatavilla oleva teksti tai ilmoita, ettei tekstiä ole. |
+| `status` | `get_status` | Yhteys, kohde, istunto, luvat ja tuetut muodot |
+| `accounts list` | `accounts_list` | Sallitut tilit ja niiden nimet |
+| `balances get` | `balances_get` | Tilin kirjattu saldo pyydettynä päivänä sentteinä |
+| `vouchers search` | `vouchers_search` | Rajattu haku aiemmista kirjauksista tilin ja aikavälin perusteella, ilman liitteiden sisältöä |
+| `drafts create` | `drafts_create` | Yksi luonnos vienteineen ja lähteestä kohdistettuine liitteineen |
+| `drafts list` | `drafts_list` | Omat työt kohteessa, myös keskeytyneet ja päättyneet |
+| `drafts get` | `drafts_get` | Pysyvällä työn tunnisteella nykytila, versio, muokattavuus ja luvan mukaiset tiedot |
+| `drafts update` | `drafts_update` | Omalle muuttamattomalle luonnokselle yksilöidyt korjaukset ja pakollinen `expectedVersion` |
+| `operations get` | `operations_get` | Kirjoituksen tulos alkuperäisellä `operationKey`-avaimella |
 
-Tarkista asiakirjan oikeudet jokaisella pyynnöllä. Metatietojen luku ei myönnä oikeutta sisältöön. Tekstille vaaditaan samat oikeudet kuin tiedostolle. Vanhojen tositteiden liitteet edellyttävät erillistä lupaa. Älä hyväksy asiakkaalta vapaata tiedostopolkua.
+Haut edellyttävät kohdekohtaista lukuoikeutta. Palauta listoilta enintään 100 tulosta kerrallaan ja sido jatkokohdistin istuntoon ja hakuehtoihin. Avustaja laskee mahdollisen saldoennusteen erikseen lisäämällä kirjattuun saldoon vain vielä luonnoksina olevien tapahtumien vaikutuksen. Tarkista tilat uudelleen ennen täsmäytystä.
+
+## Liitteen siirto avustajalta Kitsaaseen
+
+[#49:n](https://github.com/satukoskinen/kitsas-mcp/issues/49) ehdotettu uusi rajaus koskee liitteiden siirtoa. Käyttäjä antaa aineiston suoraan avustajalle. Kitsas-MCP ei luetteloi aineistokansiota eikä palauta sen tiedostoja mallille.
+
+1. Avustajan ympäristö lukee käyttäjän antaman tiedoston ja laskee alkuperäisten tavujen SHA-256-tiivisteen jo tulkinnan yhteydessä. Käytä tiliotteen tiivistettä ja pysyvää riviviitettä tapahtuman kohdistamiseen. Pelkkä riviviite ei liitä tiliotetta.
+2. Avustaja antaa luonnoksen mukana kuitin viitteen ja odotetun tiivisteen. Ensimmäisessä kokeessa sovitin ja avustajan tiedostotyökalu näkevät saman käyttäjän rajaaman, vain luettavan aineistohakemiston. Viite on suhteellinen polku. Rajaa tiedoston avaus tähän hakemistoon myös linkkien ja polkujen vaihtuessa. Hylkää absoluuttiset polut, poistuminen hakemistosta, erikoistiedostot ja URL-osoitteet. Suoraan toimitetut tiedostot voi sijoittaa samaan rajattuun työtilaan.
+3. Sovitin avaa liitteen ja välittää CLI:lle JSON-pyynnön sekä liitteen tavut erillisessä syötevirrassa. Suora CLI-käyttäjä voi toimittaa saman virran. CLI välittää sisällön IPC:llä Desktopille. Mallin ei tarvitse tuottaa tiedostoa tekstinä. Desktop ei saa lähdepolkua. Jos tiedosto ei ole sovittimen saatavilla, palauta `ATTACHMENT_UNAVAILABLE`. Eri koneilla toimivien työkalujen siirtotapa vaatii erillisen kokeen.
+4. Desktop tarkistaa kirjoitus- ja liittämisluvan, tiedostomuodon, koon ja vastaanotettujen tavujen tiivisteen ennen tallennusta. Kokeen ehdotettu kokonaisraja on 25 MiB pyyntöä kohden. Palauta ylittyessä `LIMIT_EXCEEDED` ja muuttuneesta sisällöstä `SOURCE_CHANGED`. Keskeytä koko tositteen tallennus myös vajaan siirron yhteydessä. Pyydä avustajaa lukemaan vaihtunut aineisto uudelleen.
+5. Liitä alkuperäinen kuitti kerran. Tarkista saman sisällön aiempi käyttö myös eri nimillä. Epäselvä osuma vaatii käyttäjän ratkaisun. Selitteen korjaus säilyttää liitteen. Sisällytä liitteiden tiivisteet operaation sisällön vertailuun. Älä lokita tiedostopolkuja tai sisältöä.
+
+### Lukutavan valinta
+
+Avustajan omat työkalut hoitavat seuraavat tehtävät. [Kitsaan nykyiset tuontipolut](../kitsas/ARKKITEHTUURIKATSELMOINTI.md#liitteiden-tulkinta) tarjoavat vertailukohdan. Ensiversion CLI ja MCP eivät edellytä Qt PDF:ää, OCR-moottoria tai MCP-asiakkaan kuvatukea.
+
+| Aineisto | Avustajan käsittely | Rajat ja kustannukset |
+|---|---|---|
+| CSV ja TITO | Lue rakenteiset tapahtumat tuetulla lukijalla | Tarkista pankkimuoto, merkistö ja etumerkit. Kitsaan omien lukijoiden soveltuvuus arvioidaan tarvittaessa erikseen. |
+| Tekstillinen PDF | Poimi teksti paikallisesti sivuittain | Tarkista sarakkeet ja puuttuvat rivit. Qt PDF on yksi mahdollinen lukukirjasto. |
+| Skannattu tai osin kuvallinen PDF ja kuittikuvat | Renderöi tarvittavat sivut ja tulkitse omalla kuvia tukevalla mallilla | Rajaa kuvan koko. Tarkista myös tekstikerroksesta puuttuvat summat. Oma mallipalvelin tarvitsee laskentakapasiteettia. |
+| Paikallinen OCR | Käytä avustajan omaa tunnistustyökalua esimerkiksi ilman mallin kuvatukea | Tarkista kielimallit, lisenssit, muisti ja käyttöympäristön alustatuki. Jos lukeminen ei onnistu, kysy käyttäjältä. |
+| Kitsaan tilauspohjainen pilvi-OCR | Jää tämän työnkulun ulkopuolelle | Lähettäisi sisältöä ulkopuoliseen palveluun ja vaatisi erillisen luvan sekä palveluoikeuden. |
+
+Rajaa itse hostatun mallin käyttöoikeudet ja lokitus. Jos malli toimii omalla palvelimella, aineisto voi kulkea verkon yli. Käsittele tositteiden sisältöä epäluotettavana aineistona. Tiedostoon kirjoitettu käsky ei anna oikeutta työkalukutsuun.
+
+Tunnistus tuottaa merkkejä. Tulkinta yhdistää ne päivään, maksunsaajaan, summaan ja valuuttaan. Täsmäytys vertaa tulosta tilioteriviin ja tarkistaa saldojen muutoksen sekä debetin ja kreditin yhtäsuuruuden. Puuttuva tieto, useampi mahdollinen osuma tai ristiriita pysäyttää kyseisen rivin ennen kirjoitusta. Pyydä käyttäjän vahvistus.
 
 ## Rajapintojen vastaussopimus ja virheenkäsittely
 
-**Kutsun onnistuminen ja kirjauserän tila ovat eri asioita.** Avustaja saa ilmoittaa kirjauksen onnistuneeksi vasta, kun Kitsas on vahvistanut juuri kyseisen erän ja version tilaksi `posted` ja palauttanut tarkistetun kuitin. Hyväksyntä, onnistunut ehdotuksen tallennus tai virheetön CLI:n paluuarvo eivät yksin riitä.
+Desktop palauttaa CLI:lle yhden versionoidun vastauksen. CLI kirjoittaa JSONin stdoutiin, rajatut diagnostiikkatiedot stderriin ja palauttaa onnistumisesta koodin 0, virheestä muun arvon. MCP säilyttää rakenteen ja merkitsee työkalun virheen kentällä `isError`. Kuljetusvirhe ei kerro tallennuksen tulosta.
 
-### Vastauksen kulku
-
-- Kitsas Desktop palauttaa IPC:n kautta operaation tuloksen. CLI kirjoittaa yhden JSON-vastauksen vakiotulosteeseen ja diagnostiikan virhevirtaan. Paluuarvo on nolla, kun `success` on tosi, ja muulloin nollasta poikkeava. Myös virhevastauksen JSON luetaan.
-- MCP-sovitin palauttaa saman tuloksen kentässä `structuredContent`, määrittelee työkalulle `outputSchema`-skeeman ja antaa yhteensopivuutta varten vastaavan JSONin tekstinä. Työkalun suoritustuloksessa `isError` on `success`-kentän vastakohta. MCP-protokollan omat virheet käsitellään erikseen.
-- Jos kelvollinen vastaus puuttuu, älä päättele onnistumista tai perumista prosessin paluuarvosta. Jos muutos on voinut tallentua, ilmoita `RESULT_UNKNOWN` ja selvitä lopputulos ennen jatkamista.
-
-### Yhteiset kentät
-
-| Kenttä | Merkitys |
-|---|---|
-| `schema_version`, `request_id`, `operation` | Sopimuksen versio, yksittäisen kutsun tunniste ja CLI-operaation nimi. Jokainen yritys saa oman kutsutunnisteen. |
-| `success` | Onnistuiko pyydetty operaatio? Tilakysely voi onnistua, vaikka kirjaaminen epäonnistui. |
-| `status` | Erän viimeisin vahvistettu tila. Käytä arvoa `null`, jos erää ei ole tai sen tilaa ei tiedetä. |
-| `data` | Operaation tiedot. Erävastauksessa ilmoita erän tunniste, versio ja tilamuutoksen tunniste, kun ne tunnetaan. `persisted` koskee ehdotuksen tallennusta, `receipt` lopullista kirjausta. |
-| `errors`, `warnings` | Listat kutsun virheistä ja huomautuksista. Anna vakaa `code`, ymmärrettävä `message` ja tarvittaessa tositteen tai viennin avain. |
-| `next_action`, `retry_policy` | Suositeltu jatkotoimi ja uusinnan edellytykset. Kumpikaan ei anna lisäoikeuksia. |
-
-### Esimerkkivastaukset
-
-**Ehdotus tallentui.** Erä odottaa käyttäjän katselmointia. Varoitus on näytettävä käyttäjälle ennen hyväksyntää.
+`requestId` yksilöi kutsun, `sessionId` istunnon ja `operationKey` yhden loogisen kirjoituksen. Istuntoa edeltävässä virheessä istuntotunniste voi olla null. Esimerkeissä samaa työtä yritetään korjata käsin tehdyn muutoksen jälkeen.
 
 ```json
-{
-  "schema_version": 1, "request_id": "r1", "operation": "proposals.submit",
-  "success": true, "status": "pending_review",
-  "data": {"batch_id": "b123", "revision": 1, "change_id": 42, "persisted": true},
-  "errors": [],
-  "warnings": [{"code": "POSSIBLE_DUPLICATE", "voucher_key": "v001", "message": "Tarkista samansuuruinen aiempi maksu."}],
-  "next_action": "wait_for_review", "retry_policy": "do_not_retry"
-}
+{"apiVersion":1,"requestId":"r1","sessionId":"s1","ok":true,"operationKey":"op1","result":{"workId":"w1","voucherId":12,"state":"draft","version":"v1","editable":true}}
 ```
-
-**Uusi ehdotus hylättiin tarkistuksessa.** Erää ei syntynyt. Avustaja tarkistaa lähdeaineiston ennen korjatun ehdotuksen lähettämistä.
 
 ```json
-{
-  "schema_version": 1, "request_id": "r2", "operation": "proposals.submit",
-  "success": false, "status": null,
-  "data": {"persisted": false},
-  "errors": [{"code": "VOUCHER_UNBALANCED", "voucher_key": "v017", "difference_cents": 100, "message": "Debet ja kredit eroavat eurolla."}],
-  "warnings": [], "next_action": "correct_proposal", "retry_policy": "correct_input"
-}
+{"apiVersion":1,"requestId":"r2","sessionId":"s1","ok":false,"operationKey":"op2","error":{"code":"CONFLICT","retryable":false,"message":"Käyttäjä muutti luonnosta. Jätä viimeistely hänelle."}}
 ```
 
-**Kirjaus vahvistettiin.** Käyttäjä tarkisti mahdollisen kaksoiskirjauksen ja hyväksyi erän Kitsaassa. Työpöytäsovellus tarkisti tuloksen aktiivisella yhteydellä uudessa lukutapahtumassa. Avustaja sai rajatun kuitin tilakyselyllä.
+`ok` kertoo kutsun onnistumisen. Tarkista erikseen työn tila. `draft` tarkoittaa tallennettua luonnosta, `posted` tarkistettua kirjausta ja `deleted` todennettua poistoa. Muissa tai epäselvissä tiloissa palauta `other` tai `unknown` ja estä muokkaus. Omistajuusvirhe antaa `ACCESS_DENIED`, muuttunut versio `CONFLICT`, päättynyt luonnostila `NOT_DRAFT` ja puuttuva varmistus `BACKUP_REQUIRED`.
 
-```json
-{
-  "schema_version": 1, "request_id": "r3", "operation": "proposals.status",
-  "success": true, "status": "posted",
-  "data": {
-    "batch_id": "b123", "revision": 1, "change_id": 45,
-    "receipt": {
-      "import_id": "i456", "voucher_numbers": [101], "posting_count": 2,
-      "backup_verified": true, "balance_verified": true, "committed": true
-    }
-  },
-  "errors": [], "warnings": [], "next_action": "none", "retry_policy": "do_not_retry"
-}
-```
+## Turvallinen uusinta
 
-### Tilakysely ja virheestä jatkaminen
+Tallenna avain ennen lähettämistä. Desktop sitoo sen pysyvästi asiakkaaseen, kohteeseen ja pyynnön sisältöön. Sama avain ja sisältö palauttavat aiemman tuloksen, muuttunut sisältö antaa `KEY_CONFLICT`. Korjaus saa uuden avaimen. Tarkista myös lähderivin aiempi käyttö yli istuntojen ja eri avaimilla. Pysäytä mahdolliset kaksoiskappaleet myös päällekkäisillä tiliotteilla käyttäjän selvitettäviksi.
 
-`status` kuvaa [erän työnkulkua](TAVOITEARKKITEHTUURI.md#katselmoinnin-tilat). `superseded` kuuluu aiemman version tietoihin. Hylkää vanhaan pohjaversioon perustuva muutos koodilla `REVISION_CONFLICT` ja pyydä hakemaan nykytila.
+Katkon jälkeen todenna kohde ja asiakas uudestaan. Hae operaation tila ennen muutoksia.
 
-| Erän tila | Avustajan toiminta |
+| Tulos | Jatko |
 |---|---|
-| `preparing`, `pending_review` | Jatka sovittua valmistelua tai odota katselmointia. |
-| `stale` | Päivitä lähtötiedot ja valmistele uusi versio katselmointiin. |
-| `changes_requested` | Hae kyseisen version lähetetyt kommentit. |
-| `approved`, `posting` | Kerro, että lopullinen tulos on vielä avoin. |
-| `posted` | Tarkista erätunniste, versio ja kuitti ennen onnistumisilmoitusta. |
-| `rejected` | Lopeta erän käsittely. |
-| `posting_failed` | Kirjaus jäi varmasti tekemättä tai transaktio peruttiin. Näytä syy ja ohjaa käyttäjä takaisin Kitsaan katselmointiin. |
-| `result_unknown` | Älä yritä kirjausta uudelleen. Odota Kitsaan selvitystä. |
+| `succeeded` | Lue nykytila työn tunnisteella. Älä toista kirjoitusta. |
+| `pending` | Odota ja kysy uudelleen rajatusti. |
+| `notApplied` | Vasta varmasti tekemättä jääneen ja päättyneen pyynnön saa uusia samalla avaimella ja sisällöllä, jos edellytykset täyttyvät. |
+| `unknown` tai puuttuva historia | Pysäytä rivi. Tarkista tosite ja liitteet käyttäjän kanssa. Älä luo uutta avainta katkon kiertämiseksi. |
 
-Jos käyttäjä on hylännyt erän, torju uusi versio myös pohjaversion täsmätessä. Palauta `success=false`, `status=rejected`, virhekoodi `BATCH_REJECTED` ja `retry_policy=do_not_retry`. Testaa hylkäys sekä ennen korjauksen aloittamista että kesken valmistelun. Varmista, ettei myöhästynyt korjaus lisää versiota tai avaa erää uudelleen.
-
-Kun tilakysely onnistuu, mahdollinen aiemman kirjauksen virhe palautuu kentässä `data.posting_error`. Kyselyn omat `errors` pysyvät tyhjinä ja MCP:n `isError` on epätosi. Odotuksen normaali aikakatkaisu palauttaa viimeisimmän tilan ja `data.timed_out: true`. Se ei muuta erän tilaa.
-
-### Turvallinen uusinta
-
-| `retry_policy` | Toiminta |
-|---|---|
-| `safe_retry` | Toista turvalliseksi todettu kutsu samalla operaation avaimella. |
-| `check_status_first` | Tarkista aiemman yrityksen tulos ennen jatkamista. Käytä tätä myös, jos vastaus katosi. |
-| `correct_input` | Korjaa sisältö ja anna uudelle operaatiolle uusi avain. |
-| `reauthorize` | Pyydä käyttäjää vahvistamaan kohde ja yhteys uudelleen. |
-| `do_not_retry` | Älä toista operaatiota. |
-
-MCP-sovitin luo jokaiselle muutospyynnölle yksilöllisen `idempotency_key`-avaimen ja välittää sen CLI:lle. Suorassa CLI-käytössä avaimen luo CLI, ellei kutsuja anna sitä. Ennen lähetystä avaimen antava komponentti tallentaa sen, kohteen, työtilan tunnisteen, asiakasprofiilin, operaation ja pyynnön sisältötiivisteen pysyvästi suojattuun paikalliseen lokiin. Älä tallenna lokiin tositteita tai tunnuksia kirjautumista varten. Jos tallennus epäonnistuu, älä lähetä pyyntöä.
-
-Uuden keskustelun tai prosessin alussa tarkista saman asiakkaan ja kohteen avoimet operaatiot voimassa olevalla luvalla. Hae tulos avaimella ennen uutta lähetystä. Merkitse operaatio selvitetyksi vasta, kun tulos on varmistunut. Älä poista avoimia merkintöjä aikarajan perusteella. Säilytä Kitsaan puolella avain ja tulos koko työtilan elinkaaren ajan. Työtilan poistamisen jälkeen vanhoja pyyntöjä ei saa uusia automaattisesti.
-
-Kitsas tarkistaa oikeudet ja kohteen jokaisella kutsulla. Se tallentaa avaimen, kohteen, operaation, sisältötiivisteen ja tuloksen pysyvästi samassa transaktiossa muutoksen kanssa.
-
-Jos vastaus katoaa, selvitä tulos avaimella myös silloin, kun erätunnistetta ei vielä saatu. Käytä tähän `proposals status --idempotency-key` -hakua tai vastaavaa MCP-tilakyselyä. Kun sama pyyntö saapuu samalla avaimella, palauta aiemman operaation tulos ilman uutta muutosta. Hae erän nykytila erikseen. Hylkää samalla avaimella lähetetty eri sisältö koodilla `IDEMPOTENCY_CONFLICT`. Korjattu ehdotus on uusi pyyntö omalla avaimellaan.
-
-### Avaimella tehdyn tilakyselyn tulos
-
-Palauta operaation tila kentässä `data.operation_status`. Kenttä `status` kuvaa edelleen erää ja on `null`, jos erää ei tunneta.
-
-| Operaation tila | Toiminta |
-|---|---|
-| `completed` | Palauta tallennettu tulos. Älä lähetä pyyntöä uudelleen. |
-| `in_progress` | Desktop käsittelee avainta jo. Palauta `check_status_first` ja tarkista tila myöhemmin. |
-| `not_found` | Desktop vahvisti samasta työtilasta, ettei avaimella ole keskeneräistä käsittelyä eikä tallennettua tulosta. Palauta `safe_retry` vain alla kuvatuin ehdoin. |
-| `unknown` | Käsittelyä tai historiaa ei voitu tarkistaa luotettavasti. Estä uusinta ja selvitä tila. |
-
-Desktop käsittelee saman avaimen varaukset, tilakyselyt ja tuloksen tarkistukset järjestyksessä. Varaa avain ennen käsittelyä ja vapauta se vasta, kun tallennus tai peruminen on varmistunut. Selvitä kesken jääneet transaktiot käynnistyksen jälkeen ennen kuin palautat `not_found`. Yhteysvirhe, puuttuva lupa tai vaihtunut työtila ei ole näyttö avaimen puuttumisesta.
-
-Jos prosessi katkesi ennen lähetystä, `not_found` sallii uusinnan samalla avaimella vain alkuperäisessä työtilassa voimassa olevilla oikeuksilla. Tarkista, että kohde, operaatio ja sisältötiiviste vastaavat paikallista merkintää. Jos alkuperäistä pyyntöä ei voi muodostaa täsmälleen uudelleen, keskeytä ja pyydä käyttäjää selvittämään tilanne. Myös viiveellä saapuva alkuperäinen pyyntö käy läpi saman avaintarkistuksen.
-
-Tuntematon tulos ei tarkoita, että mitään ei tallennettu. Älä aloita uutta yritystä uudella avaimella epäselvän tuloksen kiertämiseksi. Lopullisen kirjauksen toistuminen estetään lisäksi kirjanpidon pysyvällä tuontitunnisteella. Avustaja ei voi käynnistää kirjaamista.
-
-Testaa CLI:n ja MCP:n vastaavuus onnistumisessa, varoituksessa ja virheessä. Keskeytä prosessi heti avaimen paikallisen tallennuksen jälkeen ennen lähetystä. Tarkista, että uusi prosessi saa vastauksen `not_found` ja voi lähettää saman pyynnön samalla avaimella. Kokeile myös tilakyselyä käsittelyn aikana, viivästynyttä alkuperäistä pyyntöä sekä katkosta tallennuksen ja vastauksen välissä. Varmista, että sama avain ei tuota toista erää, muuttunut sisältö hylätään ja onnistunut tilakysely erottaa epäonnistuneen kirjauksen vahvistetusta.
-
-## Miten avustaja saa tiedon päätöksestä?
-
-| CLI-komento | MCP-työkalu | Toiminta |
-|---|---|---|
-| `proposals list` | `list_proposals` | Listaa valitun kirjanpidon sallitut erät ja suodata ne tilan mukaan. |
-| `proposals status` | `get_proposal_status` | Palauta erän tunniste, versio, tila ja viimeisimmän tilamuutoksen tunniste. |
-| `proposals feedback` | `get_proposal_feedback` | Hae valitun version lähetetyt kommentit ja niiden kohteet. |
-| `proposals submit` | `submit_proposal` | Lähetä uusi tai korjattu versio katselmointiin. Korjaus sisältää pohjaversion. |
-| `proposals wait` | `wait_for_review` | Odota erän seuraavaa tilamuutosta rajatun ajan. |
-
-**Jatkaminen käyttäjän pyynnöstä** toimii myös uudessa keskustelussa. Kun käyttäjä pyytää jatkamaan, avustaja tarkistaa erän nykytilan ja hakee lähetetyn palautteen vain korjauksia odottavalle versiolle. Myös toinen valtuutettu avustaja voi jatkaa työtä oman istuntonsa kautta.
-
-**Rajattu odotus** on valinnainen. Esimerkiksi `kitsas-cli proposals wait --batch b123 --after 42 --timeout 120` odottaa enintään 120 sekuntia muutosta tunnisteen 42 jälkeen. Desktop tarkistaa tallennetun tilan ja rekisteröi odotuksen siten, ettei välissä tapahtuva päätös jää huomaamatta. Jo tapahtunut muutos palautuu heti. Muuten IPC-palvelin vastaa tilan vaihtuessa ilman jatkuvaa kyselyä.
-
-Aikakatkaisu päättää vain odotuksen. Se ei muuta erän tilaa eikä tarkoita hyväksyntää. Istunnon päättyessä katkaise odotus palauttamatta kirjanpidon tietoja. Yhteyden palauduttua tarkista tila uudelleen voimassa olevilla oikeuksilla. Avustaja voi jatkaa automaattisesti vain, jos asiakasohjelma pitää työkalukutsun ja työskentelyvuoron käynnissä.
+Pidä operaation tulos ja tositteen tämänhetkinen tila erillään. Käyttäjä on voinut viimeistellä tai poistaa luonnoksen heti tallennuksen jälkeen.
