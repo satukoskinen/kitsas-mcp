@@ -1,6 +1,6 @@
 # Kitsas-MCP:n työskentelyohjeet
 
-Kitsas-MCP on Kitsaan fork. Avustaja valmistelee kirjauserän ja käyttäjä tarkistaa ja hyväksyy sen tämän forkin Kirjausehdotukset-näkymässä.
+Kitsas-MCP on Kitsaan fork. Avustaja valmistelee Kitsaan omia tositeluonnoksia. Käyttäjä antaa palautteen keskustelussa ja viimeistelee tositteet Kitsaassa.
 
 **Kehitysagentti** on tätä repoa muokkaava työkalu. **Avustaja** valmistelee kirjauksia Kitsas-MCP:n kautta. **Käyttäjä** on kirjauksista päättävä ihminen.
 
@@ -41,16 +41,17 @@ Säilytä yhteensopivuus Kitsaan kanssa. Lue tehtävän kannalta olennaiset osat
 - CLI käyttää [paikallista IPC-yhteyttä käynnissä olevaan Kitsaaseen](docs/mcp/TAVOITEARKKITEHTUURI.md#yhteys-käynnissä-olevaan-kitsaaseen). Työpöytäsovellus omistaa kirjanpitoyhteyden. Älä avaa kantaa suoraan yhteyden puuttuessa.
 - Rajaa avustajan oikeudet käyttäjän nykyisten oikeuksien ja erikseen myönnettyjen lupien leikkaukseen. Mitätöi istunto kohteen vaihtuessa ja hylkää vanhan istunnon vastaukset.
 - Pidä Kitsas Core riippumattomana kirjanpidon tallennustavasta. Käsittele SQLite- ja pilvikohtaiset rajat yhteyskerroksessa.
-- Kokoa yhteiset tarkistukset ja tallennus Kitsas Coren käyttöliittymästä riippumattomaan kirjauspalveluun.
-- Pidä versioidut ehdotukset erillisessä tietokannassa. Valmistelu ei edellytä kirjanpidon kopiointia.
+- Käytä Kitsaan nykyisiä tarkistuksia ja tallennusta. Irrota yhteistä logiikkaa vain osoitetun tarpeen mukaan.
 - Käsittele rahamäärät kokonaisina sentteinä.
 
-### Kirjauserän hyväksyntä ja turvallinen tallennus
+### Luonnosten turvallinen tallennus
 
-- Avustaja ei saa hyväksyä kirjauseriä. Vain Kitsaan työpöytäsovellus saa käynnistää hyväksytyn erän kirjauksen.
-- Älä tarjoa hyväksyntää tai kirjaamista MCP:n tai CLI:n kautta.
-- Varmista palautuspiste ennen tallennusta. Keskeytä kirjaus, jos kohde, sisältö tai aiemman tuonnin tulos on epäselvä.
-- Kirjauspolulla kata myös peruminen, palautuminen ja tuplakirjausten esto.
+- Luonnos muuttaa aktiivista paikallista kirjanpitoa. Varmista palautuspiste ennen ensimmäistä muutosta. Suojaa myöhemmät kirjaukset palautumisessa.
+- Desktop pakottaa luonnostilan. Salli avustajalle vain sen omien, käyttäjän muuttamattomien luonnosten luonti ja korjaus. Tarkista omistajuus, nykytila, liitteiden sisältötiivisteet ja versio tallennuksen yhteydessä.
+- Suojaa avoimen luonnoksen tallentamattomat muutokset. Tarkista ladattu versio atomisesti myös käyttäjän tallentaessa tai valitessa Valmis.
+- Varaa muokkaus käsin, poisto ja Valmis käyttäjälle Kitsaassa. Älä tarjoa avustajalle hyväksyntää, kirjaamista tai kirjatun tositteen muuttamista.
+- Selvitä epäselvä tulos ennen uusintaa. Testaa katkot, osittainen onnistuminen, ristiriidat ja tuplien esto.
+- Avustaja lukee ja tulkitsee käyttäjän sille antaman aineiston omassa ympäristössään. Pidä PDF-luku ja OCR poissa ensiversion MCP- ja CLI-rajapinnoista. Välitä alkuperäiset liitteet tavuina. Desktop ei avaa asiakkaan tiedostopolkuja eikä käynnistä pilvituontia.
 
 ## GitHub- ja Git-työnkulku
 

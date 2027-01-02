@@ -2,17 +2,13 @@
 
 Kitsas-MCP on [Kitsaasta](https://github.com/artoh/kitupiikki) muokattu, itsenäinen kehitysversio. Tavoitteena on valmistella paikallisen kirjanpidon tositteet tekoälyavustajan kanssa ja tarkistaa ne tämän forkin Kitsas-työpöytäsovelluksessa.
 
-**Projektin tila** · Tässä vaiheessa fork sisältää Kitsaan 5.12 lähdekoodin ja MCP:n suunnitelmat. Asennettavaa MCP-sovellusta ei vielä ole. Ensimmäiset kehitystehtävät ovat [esimerkkikirjanpito](https://github.com/satukoskinen/kitsas-mcp/issues/1) ja [CLI:n käännösympäristö](https://github.com/satukoskinen/kitsas-mcp/issues/2).
+**Projektin tila** · [Esimerkkikirjanpito](https://github.com/satukoskinen/kitsas-mcp/issues/1) ja [CLI:n käännösympäristö](https://github.com/satukoskinen/kitsas-mcp/issues/2) ovat valmiit. Asennettavaa MCP-sovellusta ei vielä ole. [Kehityspolku](docs/mcp/ROADMAP.md) kuvaa seuraavat kokeet ja tehtävien riippuvuudet.
 
 ## Suunniteltu työnkulku
 
-**Avustaja valmistelee, käyttäjä hyväksyy ja Kitsas kirjaa.**
-
-Ensimmäisessä versiossa käyttäjä käynnistää Kitsaan ja avaa kirjanpidon. MCP käyttää ainoastaan CLI:tä, joka välittää pyynnöt paikallisesti käynnissä olevalle Kitsaalle. CLI:tä voi käyttää myös ilman avustajaa.
-
-1. Avustaja lukee tarvittavat kirjanpidon tiedot ja tallentaa ehdotukset erilliseen tietokantaan. Valmistelu ei vaadi kopiota koko kirjanpidosta.
-2. Käyttäjä näkee Kitsaan Kirjausehdotukset-näkymässä lähdeaineiston, viennit ja perustelut rinnakkain. Hän voi pyytää korjauksia ja verrata versioita ennen hyväksymistä.
-3. Kitsas varmistaa palautuspisteen ja tallentaa hyväksytyn erän yhdessä transaktiossa. Käsin tehdyt ja ehdotuksista syntyvät kirjaukset käyttävät samaa Kitsas Coren kirjauspalvelua.
+1. Anna avustajalle suoraan kuukauden aineisto tai lukuoikeus sen kansioon. Avustaja tulkitsee tiedostot omilla työkaluillaan ja itse hostatulla mallilla. Avaa paikallinen kirjanpito Kitsaassa ja salli tarvittavat kirjanpitohaut. MCP käyttää CLI:tä, joka ottaa paikallisen IPC-yhteyden käynnissä olevaan työpöytäsovellukseen.
+2. Anna erikseen lupa luonnosten tallentamiseen. Kitsas varmistaa kirjanpidon ennen ensimmäistä muutosta. **Luonnos liitteineen tallentuu heti avoimeen kirjanpitoon.**
+3. Tarkista tosite Kitsaassa. Pyydä korjausta keskustelussa, muokkaa itse tai poista luonnos. Vain sinä viimeistelet tositteen Kitsaan Valmis-toiminnolla. Avustaja voi tarkistaa tuloksen.
 
 ## Dokumentaatio
 
@@ -24,7 +20,7 @@ Ensimmäisessä versiossa käyttäjä käynnistää Kitsaan ja avaa kirjanpidon.
 
 ### Kitsas-MCP:n suunnitelmat
 
-- [Tavoitearkkitehtuuri](docs/mcp/TAVOITEARKKITEHTUURI.md) kuvaa komponentit, kirjauserän elinkaaren ja palautumisen.
+- [Tavoitearkkitehtuuri](docs/mcp/TAVOITEARKKITEHTUURI.md) kuvaa komponentit, luonnoksen elinkaaren ja palautumisen.
 - [Rajapinnat](docs/mcp/RAJAPINNAT.md) määrittelee CLI:n, MCP:n ja IPC:n sopimukset, virheet ja turvalliset uusinnat.
 - [Kehityspolku](docs/mcp/ROADMAP.md) kokoaa välitavoitteet, ensijulkaisun rajat ja myöhemmät vaihtoehdot.
 - [Käyttöönottosuunnitelma](docs/mcp/KAYTTOONOTTO.md) kuvaa tavoitellun asennuksen ja kuukausittaisen työnkulun Linuxissa, macOS:ssä ja Windowsissa.

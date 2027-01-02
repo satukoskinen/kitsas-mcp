@@ -106,3 +106,18 @@ Lähteet: [raportin laatijan valinta](../../kitsas/raportti/raportinlaatija.cpp)
 Paikallinen [SQLiteModel](../../kitsas/sqlite/sqlitemodel.cpp#L174) pyytää yksinomaista lukitusta normaalissa julkaisuversiossa. Synteettisessä SQLite 3.43.2 -kokeessa WAL-tilassa toinen yhteys samassa prosessissa sai virheen `database is locked` myös vahvistuksen jälkeen. Aktiivinen yhteys sai tiedot luettua. Koe koski SQLitea, ei valmista IPC-integraatiota.
 
 Pelkkä `TositeRoute`-kutsu ohittaisi osan `Tosite`-mallin ja muiden kerrosten tarkistuksista. Mallin käyttöliittymädialogit vaikeuttavat sääntöjen testaamista erillään käyttöliittymästä.
+
+## Tositeluonnokset ja Valmis
+
+Kitsaan [tiloissa](../../kitsas/model/tosite.h#L85) kierron HYVAKSYTTY (40), LUONNOS (50) ja KIRJANPIDOSSA (100) ovat eri asioita. [Kirjausnäkymä](../../kitsas/kirjaus/kirjauswg.cpp#L102) tarjoaa tavallisen tositteen viimeistelyyn [Valmis-toiminnon](../../kitsas/kirjaus/kirjauswg.cpp#L279). Toiminnot riippuvat myös [oikeuksista](../../kitsas/kirjaus/kirjauswg.cpp#L515).
+
+[Paikallinen tallennus](../../kitsas/sqlite/routes/tositeroute.cpp#L200) kirjoittaa luonnoksen samaan kantaan. Puuttuvan tilan oletus on KIRJANPIDOSSA. [Saldokyselyssä](../../kitsas/sqlite/routes/saldotroute.cpp#L54) on tilarajaus. Yhdestä kyselystä ei voi päätellä kaikkien raporttien tai kauden sulkemisen käyttäytymistä.
+
+## Liitteiden tulkinta
+
+[Ensimmäisen liitteen automaattinen tuonti](../../kitsas/liite/liitteetmodel.cpp#L199) riippuu muun muassa siitä, onko kyse tilioterivistä. Pilvikirjanpidossa PDF ja OCR-asetuksen ollessa käytössä JPEG voivat mennä palvelimen käsittelyyn tallennettaessa.
+
+- [CSV ja TITO](../../kitsas/liite/liitteetmodel.cpp#L455) ohjataan muodon mukaiselle lukijalle ja tiliotetiedot tuontitulkille. Kaikki CSV-tiedostot eivät ole tiliotteita.
+- [PDF-tuonti](../../kitsas/liite/liitteetmodel.cpp#L433) hyödyntää [Qt:n sivulta lukemaa tekstiä](../../kitsas/tuonti/pdf/pdftiedosto.cpp#L34). Kuvana tallennetut merkit eivät muutu tekstiksi tällä kutsulla.
+- Myös **paikallisessa kirjanpidossa** [JPEG-haara](../../kitsas/liite/liitteetmodel.cpp#L465) voi käyttää OCR-asetuksen ja voimassa olevan tilauksen perusteella [etäpalvelua](../../kitsas/tuonti/tesseracttuonti.cpp#L45). TesserActTuonti-nimi ei tarkoita paikallista tunnistusta. Palautetusta tekstistä [etsitään kenttiä](../../kitsas/tuonti/tesseracttuonti.cpp#L65). Tämä ei osoita tunnistuksen tarkkuutta eikä skannattujen PDF-tiedostojen yleistä tukea.
+- [Finvoice-tuonti](../../kitsas/liite/liitteetmodel.cpp#L477) voi lähettää tunnistetun XML-aineiston voimassa olevalla tilauksella palvelun `/tojson`-osoitteeseen myös paikallisessa kirjanpidossa. Estä automaatiossa ulkoiset tuontikutsut myös välittömän liittämisen yhteydessä. Havainto perustuu lähdekoodiin.
