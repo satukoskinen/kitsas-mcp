@@ -2,6 +2,8 @@
 
 CLI tukee tässä vaiheessa valitsimia `--version` ja `--help`. Se ei avaa kirjanpitotiedostoja eikä tarvitse käynnissä olevaa Kitsasta.
 
+[Tuleva pyyntö- ja vastaussopimus](../docs/mcp/CLI_SOPIMUS.md) määrittelee versionoidun JSONin, `status`- ja `drafts create` -komennot, virheet ja paluukoodit. Se on suunnitelma eristettyä synteettistä kokeilua varten. Nykyinen CLI ei vielä toteuta näitä komentoja.
+
 Käynnistä repon juuresta Nixillä, jossa flakes ja nix-command ovat käytössä.
 Flake lukitsee riippuvuudet tiedostoon `flake.lock`. Ympäristö on määritelty
 Linuxille ja macOS:lle (x86_64 ja aarch64). Windowsin käännös käsitellään tiketissä #9.
