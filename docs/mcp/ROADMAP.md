@@ -4,66 +4,71 @@
 
 Yksi käyttäjä, paikallinen kirjanpito, olemassa olevat tilit ja tavalliset uudet euromääräiset tositteet liitteineen. Aloita arvonlisäverottomasta tapahtumasta. Estä tukemattomat tilanteet. Käyttäjä viimeistelee tositteet yksitellen Kitsaassa. Maksaminen, reskontran hoito ja kirjattujen tositteiden muuttaminen eivät kuulu avustajan oikeuksiin.
 
-## Työjonon uudelleenjärjestely
+## Työjono ja ensimmäinen MCP-kokeilu
 
-[#53](https://github.com/satukoskinen/kitsas-mcp/issues/53) kokoaa ehdotuksen [GitHubin työjonon](https://github.com/satukoskinen/kitsas-mcp/issues) päivittämiseksi. Säilytä vaiheiden tunnisteet ja tikettien numerot. Taulukossa ovat ehdotetut tehtävät ja suorat edellytykset. Yhteiset lähtökohdat #1 ja #2 on jo toteutettu. #39 ja #41 kuvaavat aiempia päätöksiä.
+[GitHubin työjono](https://github.com/satukoskinen/kitsas-mcp/issues) sisältää 34 paikallisen julkaisun tehtävää. Lähtökohtina ovat valmis esimerkkiaineisto #1 ja CLI #2. Aloita rinnakkain tehtävistä #7, #3 ja #4. Taulukon riippuvuudet sallivat myös myöhempien töiden aloittamisen rinnalla.
 
-**Aloita #4:stä.** Selvitä Kitsaan nykyinen toiminta ennen yhteisen koodin irrottamista. Rinnalla voi tehdä #3:n, #5:n ja #7:n. Ensimmäinen yhteyskoe on [#42](RAJAPINNAT.md#ensimmäinen-yhteyskoe), ensimmäinen MCP-luku #47 ja ensimmäinen luonnos CLI:stä #17.
+**Ensimmäinen MCP-luku vaatii neljä tehtävää.** Kun #7 ja #3 ovat valmiit, toteuta IPC-yhteys #46 ja kutsu #47:n `get_status`-työkalua itse hostatun mallin asiakasohjelmasta.
 
-| Vaihe | Tiketti | Tavoite ja todennettava tulos | Edellytykset |
+**Kahdeksalla tehtävällä päästään yhteen luonnokseen.** Tee #4:n työpöytäkoe, siirrä alkuperäinen kuitti #49:ssä ja luo luonnos #17:ssä. Yhdistä #26:ssa `drafts_create` sovittimeen. Käyttäjä antaa avustajalle tiliotteen ja erillisen synteettisen kuitin. Tarkista Kitsaassa yksi 12,60 euron luonnos, sen viennit ja alkuperäinen liite.
+
+MVP toimii vain eristetyssä testiprofiilissa. Desktop sallii yhden luontiyrityksen itse valvomaansa uuteen testikopioon. Pelkkä tiedostonimi, UID tai asiakkaan väite ei osoita eristystä. Jos eristys puuttuu, estä kirjoitus. Jos tulos on epäselvä, keskeytä ja aloita uudella kopiolla. Älä uusi kirjoitusta automaattisesti. Alkuperäinen synteettinen aineisto säilyy muuttumattomana.
+
+MVP:n jälkeen toteutetaan pysyvät tunnisteet, varmistukset, turvallinen uusinta ja korjauskierros. Yleinen kirjoituspolku edellyttää [tavoitearkkitehtuurin](TAVOITEARKKITEHTUURI.md) suojauksia. Pilotti käyttää edelleen vain synteettistä aineistoa. Tuotantokäyttö avautuu vasta hyväksymiskokeiden jälkeen.
+
+| Vaihe | Tiketti | Tehtävä | Suorat edellytykset |
 |---|---|---|---|
-| M0 | #4 | Kokeile luonnoksen elinkaari eristetyssä Desktopissa. Kirjaa vaikutukset alla olevan koesuunnitelman mukaan ja yksilöi välttämättömät muutokset. | #1 |
-| M0 | #3 | Automatisoi eristettyjen testien käynnistys ja asetusten tarkistus. | #1, #2 |
-| M0 | #5 | Selvitä asiakkaan tunnistaminen peräkkäisissä CLI-prosesseissa ja lupien eristys. | #2 |
-| M0 | #7 | Määritä CLI:n pyyntö-, vastaus- ja virhesopimus sekä versiointi. | #2 |
-| M0 | #6 | Kokeile omistajuuden ja operaatiotunnisteen säilymistä muutoksessa, poistossa ja palautuksessa. | #4 |
-| M0 | #8 | Tarkista yhteensopivuus Kitsaan päivitysten ja vanhojen tiedostojen kanssa. | #4, #6 |
-| M0 | #9 | Aja CLI-testit kolmella alustalla ja Docker-koe Linuxissa. | #3 |
-| M0 | #42 | Kokeile paikallinen status-kutsu ja väärän asiakkaan torjunta. | #3, #5, #7 |
-| M0 | #43 | Osoita avoimen SQLite-kannan varmistuksen vastaavuus ja lukituksen toiminta. | #4 |
-| M1 | #46 | Toteuta Desktopin IPC-palvelin ja CLI-asiakas. Katko ei avaa suoraa kantayhteyttä. | #42 |
-| M1 | #10 | Tunnista aktiivinen kohde ja hylkää vanhat vastaukset kohteen vaihtuessa. | #46, #9 |
-| M1 | #27 | Rajaa istunnot sekä kirjanpidon luku-, liittämis- ja kirjoitusluvat. | #5, #10 |
-| M1 | #47 | Toteuta vain lukeva MCP-toiminto `get_status` CLI:n kautta. | #27, #7 |
-| M1 | #13 | Hae tilit, kirjatut saldot ja aiemmat tositteet rajatusti. | #27 |
-| M1 | #11 | Luo ja tarkista palautettava varmistus ennen ensimmäistä kirjoitusta. | #10, #43 |
-| M1 | #12 | Havaitse muuttunut kohde, kausi ja vanhentunut tositeversio ennen tallennusta. | #10, #6 |
-| M1 | #15 | Testaa yhteiset tositetarkistukset. Irrota vain #4:ssä välttämättömäksi todettu logiikka. | #4, #3 |
-| M1 | #16 | Varmista yhden luonnoksen, vientien, liitteiden ja operaatiotietojen atominen tallennus virhetilanteissa. | #15, #6 |
-| M2 | #14 | Määritä työn, luonnoksen, omistajan ja lähderivin pysyvät sidokset. Testaa uudelleenavaus. | #6, #7 |
-| M2 | #48 | Hallitse työjakson aloitus, jatkaminen ja päättäminen sekä varmistusten säilytys. | #14, #11, #27 |
-| M2 | #49 | Siirrä avustajan alkuperäinen liite tavuina. Estä vaihtunut sisältö ja pääsy aineistokansion ulkopuolelle. | #14, #27 |
-| M2 | #50 | Toteuta operaation tilakone, tilakysely ja turvallinen uusinta myös rinnakkaisille pyynnöille. | #14, #16, #27 |
-| M2 | #17 | Luo yksi luonnos liitteineen CLI:stä synteettiseen kirjanpitoon ja varmista tulos uudelleenluvulla. | #12, #48, #49, #50 |
-| M2 | #23 | Avaa luonnos ja liite Kitsaan nykyisessä näkymässä ja tunnista avustajan työ. | #17, #13 |
-| M3 | #18 | Suojaa avoimen näkymän syöte ja tarkista versio myös käyttäjän tallennuksessa. | #23 |
-| M3 | #22 | Korjaa luonnos keskustelupalautteen perusteella ja päivitä muuttamaton näkymä. | #18 |
-| M3 | #34 | Testaa käyttäjän oma muokkaus, poisto ja Valmis. Estä avustajan jatkomuutokset. | #22 |
-| M3 | #20 | Testaa yhden tositteen peruminen ja seuraavan rivin epäonnistuminen. Säilytä aiemmat työt. | #17 |
-| M3 | #21 | Todista katkoista palautuminen ja tuplien esto myös eri avaimilla ja päällekkäisillä tiliotteilla. | #20, #34 |
-| M4 | #51 | Hae omat työt ja ajantasainen tila uudessa keskustelussa. | #34, #27 |
-| M4 | #24 | Kohdista avustajan lukemat rivit luonnoksiin ja kirjauksiin. Erottele puuttuvat ja epävarmat osumat. | #13, #51, #21 |
-| M4 | #25 | Täsmäytä ensin tiliote ja viimeistelyn jälkeen kirjattu saldo sentteinä. | #24 |
-| M4 | #26 | Laajenna MCP-sovitin CLI-toimintoihin ja testaa myös liitevirheet. | #47, #51, #21, #49 |
-| M4 | #29 | Kokeile koko kuukausi itse hostatun mallin kanssa ilman käyttäjän komentorivityötä. | #26, #25 |
-| M5 | #30 | Paketoi ja kokeile Linux-pilotti. | #29 |
-| M5 | #31 | Paketoi ja kokeile macOS-pilotti. | #29 |
-| M5 | #32 | Paketoi ja kokeile Windows-pilotti. | #29 |
-| M5 | #33 | Julkaise pilotti. Rajaa avustajan kirjoitukset synteettiseen aineistoon. | #30, #31, #32 |
-| M6 | #35 | Salli tuotantotestissä paikalliset luonnokset vain tarkistetulla varmistuksella ja käyttäjän luvalla. | #33, #8 |
-| M6 | #36 | Näytä työjakson tulokset ja palauta erilliseen tiedostoon myöhemmät kirjaukset suojaten. | #35, #11 |
-| M6 | #52 | Mittaa suuren kirjanpidon suorituskyky ja varmistuksen kustannukset. | #35 |
-| M6 | #37 | Todenna koko työnkulku ja palautuminen kolmella alustalla sovituissa suorituskykyrajoissa. | #36, #52 |
-| M6 | #38 | Julkaise paikallisia luonnoksia tukeva versio hyväksyttyjen kokeiden jälkeen. | #37 |
+| [M0](https://github.com/satukoskinen/kitsas-mcp/milestone/1) | [#7](https://github.com/satukoskinen/kitsas-mcp/issues/7) | Määritä CLI:n pyyntö- ja vastaussopimus | #2 |
+| [M0](https://github.com/satukoskinen/kitsas-mcp/milestone/1) | [#3](https://github.com/satukoskinen/kitsas-mcp/issues/3) | Automatisoi eristetyt testit | #1, #2 |
+| [M0](https://github.com/satukoskinen/kitsas-mcp/milestone/1) | [#46](https://github.com/satukoskinen/kitsas-mcp/issues/46) | Kokeile ja toteuta CLI:n paikallinen IPC-yhteys Desktopiin | #3, #7 |
+| [M0](https://github.com/satukoskinen/kitsas-mcp/milestone/1) | [#47](https://github.com/satukoskinen/kitsas-mcp/issues/47) | Yhdistä ensimmäinen MCP-työkalu get_status CLI:hin | #46 |
+| [M0](https://github.com/satukoskinen/kitsas-mcp/milestone/1) | [#4](https://github.com/satukoskinen/kitsas-mcp/issues/4) | Kokeile Kitsaan omaa tositeluonnosta eristetyssä Desktopissa | #1 |
+| [M1](https://github.com/satukoskinen/kitsas-mcp/milestone/2) | [#49](https://github.com/satukoskinen/kitsas-mcp/issues/49) | Siirrä avustajan alkuperäinen kuitti turvallisesti Desktopiin | #46 |
+| [M1](https://github.com/satukoskinen/kitsas-mcp/milestone/2) | [#17](https://github.com/satukoskinen/kitsas-mcp/issues/17) | Luo ja näytä yksi tositeluonnos liitteineen CLI:stä testikopioon | #4, #49 |
+| [M1](https://github.com/satukoskinen/kitsas-mcp/milestone/2) | [#26](https://github.com/satukoskinen/kitsas-mcp/issues/26) | Toteuta MCP-kokeilu yhdellä luonnoksella ja kuitilla | #47, #17 |
+| [M2](https://github.com/satukoskinen/kitsas-mcp/milestone/3) | [#9](https://github.com/satukoskinen/kitsas-mcp/issues/9) | Aja CLI-testit kolmella alustalla ja Docker-työpöytäkoe Linuxissa | #3 |
+| [M2](https://github.com/satukoskinen/kitsas-mcp/milestone/3) | [#10](https://github.com/satukoskinen/kitsas-mcp/issues/10) | Tunnista aktiivinen kirjanpito ja kohteen vaihtuminen | #46 |
+| [M2](https://github.com/satukoskinen/kitsas-mcp/milestone/3) | [#27](https://github.com/satukoskinen/kitsas-mcp/issues/27) | Selvitä ja toteuta asiakkaan tunnistus, istunnot ja oikeudet | #10 |
+| [M2](https://github.com/satukoskinen/kitsas-mcp/milestone/3) | [#14](https://github.com/satukoskinen/kitsas-mcp/issues/14) | Määritä ja todenna luonnosten omistajuus ja pysyvät tunnisteet | #4, #7 |
+| [M2](https://github.com/satukoskinen/kitsas-mcp/milestone/3) | [#8](https://github.com/satukoskinen/kitsas-mcp/issues/8) | Määritä yhteensopivuus Kitsaan päivityksissä | #14 |
+| [M2](https://github.com/satukoskinen/kitsas-mcp/milestone/3) | [#11](https://github.com/satukoskinen/kitsas-mcp/issues/11) | Kokeile SQLite-lukitus ja toteuta tarkistettu varmistus | #10, #4 |
+| [M2](https://github.com/satukoskinen/kitsas-mcp/milestone/3) | [#15](https://github.com/satukoskinen/kitsas-mcp/issues/15) | Jaa tarvittavat tositetarkistukset Desktopin ja automaation kesken | #4, #3 |
+| [M2](https://github.com/satukoskinen/kitsas-mcp/milestone/3) | [#16](https://github.com/satukoskinen/kitsas-mcp/issues/16) | Tallenna yksi luonnos liitteineen atomisesti | #15, #14, #17, #11 |
+| [M2](https://github.com/satukoskinen/kitsas-mcp/milestone/3) | [#48](https://github.com/satukoskinen/kitsas-mcp/issues/48) | Hallitse työjakson elinkaarta ja varmistuksia | #14, #11, #27 |
+| [M2](https://github.com/satukoskinen/kitsas-mcp/milestone/3) | [#50](https://github.com/satukoskinen/kitsas-mcp/issues/50) | Toteuta kirjoitusoperaation tilakysely ja turvallinen uusinta | #16, #27, #48, #26 |
+| [M3](https://github.com/satukoskinen/kitsas-mcp/milestone/4) | [#18](https://github.com/satukoskinen/kitsas-mcp/issues/18) | Tunnista muuttuneet lähtötiedot ja suojaa avoin luonnos | #50, #10 |
+| [M3](https://github.com/satukoskinen/kitsas-mcp/milestone/4) | [#22](https://github.com/satukoskinen/kitsas-mcp/issues/22) | Korjaa avustajan omaa luonnosta keskustelupalautteella | #18 |
+| [M3](https://github.com/satukoskinen/kitsas-mcp/milestone/4) | [#34](https://github.com/satukoskinen/kitsas-mcp/issues/34) | Todenna käyttäjän muokkaus, poisto ja Valmis | #22 |
+| [M3](https://github.com/satukoskinen/kitsas-mcp/milestone/4) | [#21](https://github.com/satukoskinen/kitsas-mcp/issues/21) | Testaa osittainen onnistuminen, katkot ja tuplien esto | #34, #50 |
+| [M4](https://github.com/satukoskinen/kitsas-mcp/milestone/5) | [#13](https://github.com/satukoskinen/kitsas-mcp/issues/13) | Hae tilit, kirjatut saldot ja aiemmat tositteet | #27 |
+| [M4](https://github.com/satukoskinen/kitsas-mcp/milestone/5) | [#51](https://github.com/satukoskinen/kitsas-mcp/issues/51) | Listaa avustajan työt ja jatka uudessa keskustelussa | #34, #27 |
+| [M4](https://github.com/satukoskinen/kitsas-mcp/milestone/5) | [#24](https://github.com/satukoskinen/kitsas-mcp/issues/24) | Kohdista tilioterivit luonnoksiin ja kirjauksiin | #13, #51, #21 |
+| [M4](https://github.com/satukoskinen/kitsas-mcp/milestone/5) | [#25](https://github.com/satukoskinen/kitsas-mcp/issues/25) | Täsmäytä tiliote ja kirjattu pankkisaldo sentteinä | #24 |
+| [M4](https://github.com/satukoskinen/kitsas-mcp/milestone/5) | [#29](https://github.com/satukoskinen/kitsas-mcp/issues/29) | Käsittele kokonainen synteettinen kuukausi itse hostatulla mallilla | #25, #26 |
+| [M5](https://github.com/satukoskinen/kitsas-mcp/milestone/6) | [#30](https://github.com/satukoskinen/kitsas-mcp/issues/30) | Paketoi ja testaa pilotti Linuxissa, macOS:ssä ja Windowsissa | #29, #9 |
+| [M5](https://github.com/satukoskinen/kitsas-mcp/milestone/6) | [#33](https://github.com/satukoskinen/kitsas-mcp/issues/33) | Julkaise synteettinen MCP-pilotti | #30 |
+| [M6](https://github.com/satukoskinen/kitsas-mcp/milestone/7) | [#35](https://github.com/satukoskinen/kitsas-mcp/issues/35) | Rajaa tuotantoversion luonnosten kirjoitus tuettuihin paikallisiin kohteisiin | #33, #8 |
+| [M6](https://github.com/satukoskinen/kitsas-mcp/milestone/7) | [#36](https://github.com/satukoskinen/kitsas-mcp/issues/36) | Näytä työjakson historia ja palauta erilliseen tiedostoon | #35, #11 |
+| [M6](https://github.com/satukoskinen/kitsas-mcp/milestone/7) | [#52](https://github.com/satukoskinen/kitsas-mcp/issues/52) | Mittaa suuren kirjanpidon suorituskyky | #35 |
+| [M6](https://github.com/satukoskinen/kitsas-mcp/milestone/7) | [#37](https://github.com/satukoskinen/kitsas-mcp/issues/37) | Todenna luonnosten tuotantopolku kolmella alustalla | #36, #52 |
+| [M6](https://github.com/satukoskinen/kitsas-mcp/milestone/7) | [#38](https://github.com/satukoskinen/kitsas-mcp/issues/38) | Julkaise paikallisia tositeluonnoksia tukeva versio | #37 |
 
-### Yhdistettävät ja myöhemmät tehtävät
+### Yhdistetyt tehtävät
 
-- **#45 → #4 ja #15.** Kartoita tarvittavat muutokset ennen refaktorointia. Erillistä Core-hanketta ei tarvita ensiversion edellytykseksi.
-- **#28 → #14 ja #48.** Säilytä omistajuus ja työjakson hallinta. Erillinen ehdotuskanta jää myöhemmäksi.
-- **#19 → #16 ja #20.** Kohdista atomisuus ja virhekokeet yhteen tositteeseen. Koko erän yhteinen kirjaus jää myöhemmäksi.
-- **#44** säilyy erillisenä pilviselvityksenä paikallisen julkaisun ulkopuolella.
+- #5 → #27. Tunnistaminen ja oikeuksien eristys.
+- #6 → #14. Pysyvät tunnisteet ja omistajuus.
+- #42 → #46. IPC-koe ja toteutus.
+- #43 → #11. Lukituskoe ja varmistus.
+- #12 → #18. Lähtötietojen ja avoimen näkymän suojaus.
+- #23 → #17. Luonnoksen luonti ja avaaminen.
+- #20 → #21. Osittainen onnistuminen ja virhekokeet.
+- #31 → #30. macOS-paketointi.
+- #32 → #30. Windows-paketointi.
+- #45 → #4, #15. Selvitä muutostarve ennen yhteisen logiikan irrottamista.
+- #28 → #14, #48. Säilytä tunnisteet ja työjakso ilman erillistä ehdotuskantaa.
+- #19 → #16, #21. Rajaa atomisuus yhteen tositteeseen ja testaa keskeytykset.
 
-Siirrä yhdistettävien tehtävien hyödylliset hyväksymiskriteerit kohdetiketteihin ennen sulkemista. Ehdotetut uudet nimet ovat [M1 – Yhteys ja turvallinen tallennus](https://github.com/satukoskinen/kitsas-mcp/milestone/2), [M2 – Tositeluonnokset](https://github.com/satukoskinen/kitsas-mcp/milestone/3) ja [M3 – Luonnosten tarkistus ja palautuminen](https://github.com/satukoskinen/kitsas-mcp/milestone/4). Muiden vaiheiden nimet säilyvät.
+Pilviselvitys #44 jää paikallisen julkaisun ulkopuolelle.
 
 ## Avoimet kokeet
 

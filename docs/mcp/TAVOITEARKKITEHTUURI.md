@@ -4,6 +4,10 @@ Tämä on suunnitelma. [Kitsas 5.12:n katselmointi](../kitsas/ARKKITEHTUURIKATSE
 
 **Luonnoksen tallentaminen muuttaa avointa kirjanpitoa heti.** Käyttäjä päättää erikseen, saako avustaja valmistella luonnoksia ja milloin kukin tosite on valmis. Kuukauden käsittely voi jäädä kesken minkä tahansa tositteen jälkeen.
 
+### Ensimmäisen kokeen rajaus
+
+[Ensimmäinen MCP-kokeilu](ROADMAP.md#työjono-ja-ensimmäinen-mcp-kokeilu) osoittaa yhteyden ja yhden luonnoksen luomisen kertakäyttöisessä testikopiossa. Desktop tarkistaa kopion vastaavuuden muuttumattomaan synteettiseen lähtöaineistoon ennen kirjoitusta. Tämä lähtöaineisto toimii kokeen palautuspisteenä. Keskeneräinen toteutus ei saa käsitellä käyttäjän omia kirjanpitoja. Alla kuvattu kokonainen työnkulku ja sen turvallisuusehdot koskevat uudelleen käytettävää kirjanpitoa.
+
 ## Automaatiorajapinta
 
 ```mermaid
