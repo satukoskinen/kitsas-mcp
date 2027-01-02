@@ -9,14 +9,16 @@ Ensimmäinen toteutus sallitaan vain eristetyssä profiilissa Desktopin valvomal
 | Kohde | Sopimus |
 |---|---|
 | Komentorivi | Kiinteä komento, ensin `kitsas-cli status` ja myöhemmin `kitsas-cli drafts create`. Ei tunnuksia, valtuuksia, tositetietoja tai kirjanpidon polkuja argumentteina. |
-| stdin | Täsmälleen yksi UTF-8-koodattu JSON-objekti ilman BOM-merkkiä ja lopuksi EOF. Loppuun sallitaan tyhjä tila. Tyhjä syöte, useampi objekti, virheellinen JSON, samannimiset kentät ja väärät kenttätyypit hylätään. Ei vuorovaikutteisia kysymyksiä. |
+| stdin | Ilman liitteitä täsmälleen yksi UTF-8-koodattu JSON-objekti ilman BOM-merkkiä ja lopuksi EOF. Loppuun sallitaan tyhjä tila. Tyhjä syöte, useampi objekti, virheellinen JSON, samannimiset kentät ja väärät kenttätyypit hylätään. Ei vuorovaikutteisia kysymyksiä. |
 | stdout | Täsmälleen yksi UTF-8-koodattu JSON-vastaus ja rivinvaihto, myös käsitellyssä virheessä. Ei lokia, edistymistä, värejä eikä liitteiden tavuja. |
 | stderr | Valinnainen lyhyt diagnostiikka. Sisältö ei ole koneellinen sopimus eikä stdout-vastauksen korvike. Ei syötteen kaikua, valtuuksia, kirjanpidon polkuja, liitteiden sisältöä tai tositetietoja. |
 | Prosessin paluukoodi | `0` vain, kun vastauksen `ok` on `true`. Muut koodit alla. Kutsuja lukee JSONin myös nollasta poikkeavalla koodilla. |
 
 Sovitin käynnistää CLI:n argumenttitaulukolla ilman komentotulkkia ja välittää pyynnön putkeen. Sama sopimus koskee suoraa CLI-käyttöä. Yksi prosessi käsittelee yhden kutsun. Myöhempi komentoprosessi tarvitsee oman kutsutunnisteen ja voimassa olevan valtuuden.
 
-JSON-osion enimmäiskoko on 1 MiB. Ylitys tuottaa `LIMIT_EXCEEDED` ennen IPC-lähetystä. `requestId`, `sessionId` ja `operationKey` ovat läpinäkymättömiä, enintään 128 ASCII-merkin tunnisteita merkeillä `A-Z`, `a-z`, `0-9`, `_` ja `-`. Tunniste ei ole salaisuus eikä todista käyttöoikeutta. Liitteet kulkevat erillisessä rajatussa syötevirrassa, eivät JSONiin koodattuina. Liitevirran alustakohtainen välitys, kehystys, kokorajat ja metatietojen lopullinen muoto sovitaan ja testataan #49:ssä ennen liitteellistä komentoa. Nykyinen CLI ei avaa lisävirtoja.
+JSON-osion enimmäiskoko on 1 MiB. Ylitys tuottaa `LIMIT_EXCEEDED` ennen IPC-lähetystä. `requestId`, `sessionId` ja `operationKey` ovat läpinäkymättömiä, enintään 128 ASCII-merkin tunnisteita merkeillä `A-Z`, `a-z`, `0-9`, `_` ja `-`. Tunniste ei ole salaisuus eikä todista käyttöoikeutta.
+
+Liitteellinen `kitsas-cli drafts create --framed` lukee yhden binäärisen stdin-virran. Ensin tulee JSON-osion tavumäärä (4 tavua, etumerkitön, eniten merkitsevä tavu ensin), sitten kyseinen UTF-8-objekti ja lopuksi liitteiden raakatavut taulukon järjestyksessä, kullekin täsmälleen `sizeBytes` tavua. Vaadi EOF viimeisen tavun jälkeen. Hylkää vajaa tai ylimääräinen sisältö, tyhjät liitteet ja toistuvat tunnisteet ennen IPC:tä. Rajaa lukuaika ja liitteiden yhteiskoko (25 MiB). Testaa #49:ssä myös Windowsin binääritila sekä macOS ja Linux. Kehystys on suunnitelma.
 
 Desktop valitaan ja asiakas todennetaan käyttöjärjestelmän suojaaman paikallisen kanavan kautta. Valtuuden turvallinen säilytys ja välitys osoitetaan #46:n yhteyskokeessa ja #27:n istuntototeutuksessa. Valtuutta ei sijoiteta argumentteihin, esimerkkitiedostoihin tai lokiin. Jos todennettua yhteyttä ei ole, kutsu pysähtyy. CLI ei avaa kirjanpitotiedostoa, vaihda kohdetta, käynnistä Desktopia tai ota yhteyttä pilveen.
 
@@ -42,11 +44,11 @@ Operaatio määräytyy komentoriviltä. JSONilla ei voi korvata komentoa tai pyy
 | `ok` | Totuusarvo kertoo, onnistuiko kutsu. Ei osoita tositteen kirjaamista. |
 | `operationKey` | Kirjoituksessa alkuperäinen avain, jos se voitiin validoida. Muuten kenttä puuttuu. |
 | `result` | Onnistumisen tiedot, vain kun `ok` on `true`. |
-| `error` | Kun `ok` on `false`, virheobjektissa on vakaa `code`, käyttäjälle tarkoitettu `message` ja totuusarvo `retryable`. |
+| `error` | Kun `ok` on `false`, virheobjektissa on vakaa `code`, käyttäjälle tarkoitettu `message` ja totuusarvo `retryable`. Valinnainen `field` on tunnetun syötekentän nimi ilman arvoa. |
 
 `retryable: true` sallii vain kyseisen lukukutsun uusinnan tai varmasti tekemättä jääneen kirjoituksen uusinnan samoilla tiedoilla, kun kaikki ehdot tarkistetaan uudelleen. Se ei myönnä oikeuksia. Tuntematon virhe estää automaattisen uusinnan. Kutsuja ei päättele toimintaa `message`-tekstistä, joka voidaan lokalisoida.
 
-Kutsuja varmistaa vastauksen version, rakenteen, `requestId`-vastaavuuden ja voimassa olevan istunnon. Myöhäinen vastaus vanhasta istunnosta hylätään. Puuttuva, katkennut tai virheellinen vastaus ei osoita onnistumista eikä muutoksen perumista. MCP välittää saman tuloksen `structuredContent`-kentässä ja JSON-tekstinä, kuvaa sen `outputSchema`-skeemalla ja asettaa `isError`-kentän `ok`-kentän vastakohdaksi. MCP ei ohita CLI:tä.
+Kutsuja varmistaa vastauksen version, rakenteen, `requestId`-vastaavuuden ja voimassa olevan istunnon. Myöhäinen vastaus vanhasta istunnosta hylätään. Puuttuva, katkennut tai virheellinen vastaus ei osoita onnistumista eikä muutoksen perumista. MCP välittää saman tuloksen `structuredContent`-kentässä ja JSON-tekstinä, kuvaa sen `outputSchema`-skeemalla ja asettaa `isError`-kentän `ok`-kentän vastakohdaksi. Skeeman juurityyppi on objekti. Sen `oneOf` kattaa sekä onnistumisen (`ok: true`, vain `result`) että virheen (`ok: false`, vain `error`) yhteisten kenttien lisäksi. MCP ei ohita CLI:tä.
 
 ## Status-pyyntö ja onnistuminen
 
@@ -88,6 +90,10 @@ Onnistunut vastaus, paluukoodi `0`. Yritys ja tunnisteet ovat synteettisiä. `ta
 
 `kitsas-cli drafts create` luo yhden tavallisen euromääräisen luonnoksen. Rahat ovat kokonaisia senttejä. Debet ja kredit ovat epänegatiivisia, viennillä vain toinen on positiivinen ja yhteissummien pitää täsmätä. Päivä on kelvollinen `YYYY-MM-DD` ja tili viittaa olemassa olevaan sallittuun tiliin. Desktop validoi kauden ja tukemattomat ALV-, reskontra- ja muut toiminnot sekä määrää tilaksi LUONNOS (50). Hyväksyntä, poisto, Valmis ja kirjaaminen eivät ole CLI-komentoja.
 
+Anna `account` tilikartasta löytyvänä merkkijonona, jonka koko sisältö vastaa lauseketta `[1-9][0-9]*`. Jos viennin `description` puuttuu, käytä tositteen selitettä. `source` vaaditaan tilioteriville ja on muuten valinnainen.
+
+Sovitin avaa aineistokansion `relativePath`-viitteen ja tuottaa yksilöllisen `streamId`-tunnisteen. Liitteen kaikki viisi JSON-kenttää ovat pakollisia. Hyväksy vain pelkkä tiedostonimi ilman polkuosia ja varmista sisältötyyppi tavuista.
+
 Seuraava pyyntö kuvaa tositetiedot. `attachments`-alkio kuvaa #49:ssä viimeisteltävän liitevirran sisältösidoksen. `streamId` ei ole tiedostopolku, `sizeBytes` on alkuperäisten tavujen koko ja `sha256` niiden tiiviste. `source` sitoo tilioterivin alkuperäisen tiliotteen tiivisteeseen ja pysyvään riviviitteeseen. Lähdeviite ei itsessään liitä tiliotetta. Arvot ovat havainnollistavia. Esimerkki ei sisällä liitevirtaa eikä ole sellaisenaan ajettava luontipyyntö. Liitteiden puuttuminen tai virhe estää koko liitteellisen luonnoksen tallennuksen.
 
 ```json
@@ -110,6 +116,8 @@ Seuraava pyyntö kuvaa tositetiedot. `attachments`-alkio kuvaa #49:ssä viimeist
         {"account": "1910", "debitCents": 0, "creditCents": 1260}
       ],
       "attachments": [{
+        "filename": "receipt.pdf",
+        "mediaType": "application/pdf",
         "streamId": "attachment-1",
         "sizeBytes": 1234,
         "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
@@ -146,13 +154,13 @@ Tallennus muuttaa testikirjanpitoa heti. `draft` ei osoita kirjausta, eikä se l
 |---|---|---|
 | `0` | Kelvollinen onnistuminen (`ok: true`). | Myös tilakysely epäonnistuneesta operaatiosta voi onnistua. |
 | `2` | Argumentti, syöte tai sopimus ei kelpaa. Ei muutosta. | `INVALID_REQUEST`, `UNSUPPORTED_API_VERSION`, `UNSUPPORTED_OPERATION`, `LIMIT_EXCEEDED` |
-| `3` | Yhteyttä tai yksiselitteistä kohdetta ei ole tai lukukutsu katkesi. Kirjoituspyyntöä ei lähetetty. | `DESKTOP_NOT_RUNNING`, `NO_BOOK_OPEN`, `DESKTOP_AMBIGUOUS`, `CONNECTION_LOST`, `TIMEOUT` |
+| `3` | Yhteyttä tai yksiselitteistä kohdetta ei ole tai lukukutsu katkesi. Kirjoituspyynnön ensimmäistäkään tavua ei varmasti lähetetty. | `DESKTOP_NOT_RUNNING`, `NO_BOOK_OPEN`, `DESKTOP_AMBIGUOUS`, `CONNECTION_LOST`, `TIMEOUT` |
 | `4` | Lupa, istunto tai testieristys ei kelpaa. | `ACCESS_DENIED`, `SESSION_CHANGED`, `TEST_ISOLATION_REQUIRED` |
 | `5` | Desktop hylkäsi operaation ja vahvisti, ettei sitä sovellettu. | `VALIDATION_FAILED`, `BACKUP_REQUIRED`, `SOURCE_CHANGED`, `ATTACHMENT_UNAVAILABLE`, `DRAFT_IN_USE`, `CONFLICT`, `NOT_DRAFT`, `KEY_CONFLICT` |
 | `6` | Kirjoitus on voinut tallentua, mutta tulosta ei saatu vahvistettua. | `RESULT_UNKNOWN` |
 | `7` | Muu paikallinen virhe varmasti ennen kirjoituksen lähettämistä. | `INTERNAL_ERROR` |
 
-Kirjoituspyynnön lähettämisen jälkeen epäselvä kuljetus- tai sisäinen virhe saa koodin `6`, ei varmaa epäonnistumista ilmaisevaa koodia. Jos prosessi tapetaan tai stdoutiin ei voi kirjoittaa, kelvollista JSONia tai yllä olevaa paluukoodia ei välttämättä synny. Kutsuja käsittelee tämän kirjoituksessa tuntemattomana tuloksena. stderrin tyhjyys ei osoita onnistumista.
+Myös Desktopin vahvistama kokorajan ylitys ilman muutosta palauttaa koodin `2`. Jo kesken kirjoituspyynnön lähetyksen epäselvä kuljetus- tai sisäinen virhe saa koodin `6`, ei varmaa epäonnistumista ilmaisevaa koodia. Jos prosessi tapetaan tai stdoutiin ei voi kirjoittaa, kelvollista JSONia tai yllä olevaa paluukoodia ei välttämättä synny. Kutsuja käsittelee tämän kirjoituksessa tuntemattomana tuloksena. stderrin tyhjyys ei osoita onnistumista.
 
 ### Katkos tallennuksen ja vastauksen välissä
 
