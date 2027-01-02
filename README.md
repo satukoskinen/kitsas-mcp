@@ -43,6 +43,11 @@ Käytä kehityksessä vain synteettistä aineistoa. Pidä oikeat kirjanpidot, to
 
 [CLI:n käännösohje](cli/README.md) kuvaa erillisen komentorivityökalun ja lukitun Nix-ympäristön. Aja repon juuresta `nix develop -c bash tools/check-qt.sh`.
 
+[Yhteinen eristetty testiajo](tests/README.md) luo synteettiset kopiot, vertaa saldot,
+viennit ja liitteet sekä kääntää ja testaa CLI:n yhdellä komennolla:
+`nix develop -c python3 -B tests/run.py`. Valitse Docker-työpöytäkoe mukaan komennolla
+`nix develop .#desktop-tests -c python3 -B tests/run.py --desktop`.
+
 ## Alkuperäinen ohjelmisto ja lisenssi
 
 Alkuperäisen Kitsaan ylläpitäjä on Arto Hyvättinen. Kitsas Oy ei tarjoa tukea tälle muokatulle ohjelmistolle. Forkia koskevat kysymykset ja virheraportit kuuluvat tämän repon työjonoon.

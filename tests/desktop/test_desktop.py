@@ -97,9 +97,20 @@ def open_and_close(path):
         try:
             window, title = wait_for_window(app)
             print(title, flush=True)
-            subprocess.run(["xdotool", "windowactivate", "--sync", window,
-                            "key", "alt+F4"], check=True, timeout=10)
-            require(app.wait(timeout=15) == 0, "Desktop did not exit normally")
+            deadline = time.monotonic() + 15
+            while app.poll() is None:
+                # The title can settle before the window accepts its first key.
+                # Retry only this known main window, within the original deadline.
+                if xdotool("getwindowname", window) == title:
+                    subprocess.run(["xdotool", "windowactivate", "--sync", window,
+                                    "key", "--clearmodifiers", "alt+F4"], timeout=3)
+                remaining = deadline - time.monotonic()
+                require(remaining > 0, "Desktop did not close within 15 seconds")
+                try:
+                    app.wait(timeout=min(1, remaining))
+                except subprocess.TimeoutExpired:
+                    pass
+            require(app.returncode == 0, "Desktop did not exit normally")
         except (RuntimeError, subprocess.SubprocessError):
             print(f"Kitsas pid={app.pid}, exit={app.poll()}", file=sys.stderr)
             titles = xdotool("search", "--onlyvisible", "--name", ".*", "getwindowname", "%@")
@@ -119,6 +130,11 @@ def check_copy(path, original_settings, expected_files):
         require(not db.execute("PRAGMA foreign_key_check").fetchall(), "Foreign key violation")
         balance = db.execute("SELECT sum(debetsnt-kreditsnt) FROM Vienti WHERE tili=1910")
         require(balance.fetchone() == (100000,), "Unexpected opening balance")
+        entries = db.execute("SELECT rivi,tosite,pvm,tili,debetsnt,kreditsnt,selite "
+                             "FROM Vienti ORDER BY rivi").fetchall()
+        require(entries == [(1, 1, "2026-12-31", 1910, 100000, 0, "Tilinavaus"),
+                            (2, 1, "2026-12-31", 2101, 0, 100000, "Tilinavaus")],
+                "Unexpected entries after normal close")
         files = db.execute("SELECT nimi,tosite,data FROM Liite").fetchall()
         require(files == expected_files, "Unexpected attachments after normal close")
 
