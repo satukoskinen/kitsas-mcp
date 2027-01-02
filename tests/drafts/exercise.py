@@ -1,5 +1,6 @@
 """Measure Kitsas Desktop on fresh, synthetic ledgers inside run.sh's container."""
 from contextlib import closing
+import hashlib
 import os
 from pathlib import Path
 import shutil
@@ -18,6 +19,15 @@ POSTED = {
     'fee': (98740, 2, 0, 0, 0),
     'vat': (112550, 3, 0, 0, 2550),
     'open': (100000, 2, 1, 10000, 0),
+}
+
+
+# Ordered by account. The receivable opens its own item (eraid == id).
+ENTRIES = {
+    'fee': [(1910, None, 1260, 0, None, None), (8560, 1260, None, 0, None, None)],
+    'vat': [(1910, 12550, None, 0, None, None), (2939, None, 2550, 111, 25.5, None),
+            (3000, None, 10000, 11, 25.5, None)],
+    'open': [(1701, 10000, None, 0, None, 1), (3000, None, 10000, 0, None, None)],
 }
 
 
@@ -49,16 +59,19 @@ def measure(source, sample, step):
         locked = db.execute("SELECT arvo FROM Asetus WHERE avain='TilitPaatetty'").fetchone()
         require(locked == ('2027-12-31',), 'Closing failed')
         rows = db.execute('SELECT id,tila,tunniste,otsikko FROM Tosite WHERE id<>1').fetchall()
-        attachments = db.execute('SELECT nimi,tosite,data FROM Liite').fetchall()
-        count = db.execute('SELECT COUNT(*) FROM Vienti WHERE tosite=2').fetchone()[0]
+        attachments = db.execute('SELECT nimi,tosite,data,CAST(sha AS TEXT) FROM Liite').fetchall()
+        entries = db.execute("SELECT tili,debetsnt,kreditsnt,alvkoodi,alvprosentti,eraid=id "
+                             "FROM Vienti WHERE tosite=2 ORDER BY tili").fetchall()
         if step == 'before':
-            require(not rows and not attachments and not count, 'Unexpected fixture content')
+            require(not rows and not attachments and not entries, 'Unexpected fixture content')
         else:
             state = {'delete': 0, 'post': 100}.get(step, 50)
             title = 'Probe' if step == 'create' else 'Edited'
             require(rows == [(2, state, int(state == 100), title)], 'Unexpected voucher')
-            require(count == POSTED[sample][1], 'Stored entries changed')
-            require(attachments == [('receipt.pdf', 2, RECEIPT.read_bytes())], 'Attachment changed')
+            require(entries == ENTRIES[sample], f'{sample} {step}: unexpected entries {entries}')
+            receipt = RECEIPT.read_bytes()
+            require(attachments == [('receipt.pdf', 2, receipt, hashlib.sha256(receipt).hexdigest())],
+                    'Attachment or SHA-256 changed')
     print(sample, step, expected, 'lock OK', flush=True)
 
 

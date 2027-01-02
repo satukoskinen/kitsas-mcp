@@ -144,7 +144,11 @@ Ennen luontia, luonnoksen uudelleenavauksessa, otsikon muutoksen jälkeen ja poi
 
 Testiohjaimen varhaisessa versiossa liite lisättiin suoraan `LiitteetModel::lisaa`-kutsulla ja kirjausnäkymää käytettiin ilman sen normaalia alustusta. Palvelumaksun luonnoksen tallennuksen jälkeen prosessin odotettiin sulkeutuvan normaalisti, mutta kahdessa ajossa havaittiin muistinhallintavirhe (`corrupted double-linked list` tai `double free or corruption`). Voit tutkia havaintoa eristetyssä koontiversiossa jättämällä ohjaimen `form->tyhjenna()`-kutsun pois ja korvaamalla `form->lisaaLiiteDatasta`-kutsun mallin `lisaa`-kutsulla samoilla PDF-tavuilla ja nimellä. Lisää tätä varten otsaketiedosto `liite/liitteetmodel.h`.
 
-Lopullinen koe alustaa näkymän ja käyttää sen omaa liitepolkua. Kaksi kokonaista ajoa valmistui ilman kyseistä virhettä. Syy jäi avoimeksi. Havaintoa ei ole vahvistettu muuttamattoman alkuperäisen Kitsaan tavallisessa käytössä.
+Lopullinen koe alustaa näkymän ja käyttää sen omaa liitepolkua. Kaksi kokonaista ajoa valmistui ilman kyseistä virhettä. Uusinta-ajossa kaikki 15 vaihetta läpäisivät myös vientien sisältö- ja liitetiivistetarkistukset. Koe odottaa valmistumista sovelluksen tilan ja signaalien perusteella.
+
+Kitsaan 5.12 paikallinen `LiitteetRoute::byteArray()` palauttaa avaimen `liite`, mutta `Liite::tallennettu()` lukee avaimen `liiteId`. Tunnisteeksi jää 0. Tällöin `Liite::~Liite()` voi vapauttaa saman osoittimen, jonka `LiiteCache::lisaaTallennettu()` tallensi välimuistiin. Välimuistin tyhjennys voi käsitellä jo vapautettua muistia. Avainristiriita näkyy lähdekoodissa. Kaatumisen syy on vielä vahvistettava muistijäljityksellä (#60). Vältä automaatiossa viivästettyä `lisaa()`-polkua siihen asti.
+
+Koe tarkisti tasetilin 1910. Tulostilin, esimerkiksi 8560:n, saldohaku alku- ja loppupäivällä käyttää eri haaraa. Siinä `SaldotRoute::get()` kohdistaa jälkimmäisen `arg()`-kutsun päivämäärään ja jättää SQL-lauseen loppuheittomerkin pois (#61). Varmista erikseen, että haku palauttaa kauden summan. Kumpaakaan poikkeamaa ei ole toistettu alkuperäisellä julkaisubinäärillä.
 
 ### Johtopäätökset automaatiolle
 
