@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux / aineisto ja CLI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Hae lähdekoodi
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Asenna Qt 6 ja käännöstyökalut
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential qt6-base-dev qmake6
+      - name: Aja aineisto-, eristys- ja CLI-testit
+        run: python3 -B tests/run.py

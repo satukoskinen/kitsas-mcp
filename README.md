@@ -12,6 +12,8 @@ Kitsas-MCP on [Kitsaasta](https://github.com/artoh/kitupiikki) muokattu, itsenä
 
 ## Dokumentaatio
 
+[Esimerkki Osuuskunta](docs/mcp/ESIMERKKI.md) sisältää ohjeet synteettisen kirjanpidon ja PDF-tiliotteen luontiin sekä eristettyihin testeihin.
+
 ### Alkuperäinen Kitsas
 
 [Kitsas 5.12:n arkkitehtuurikatselmointi](docs/kitsas/ARKKITEHTUURIKATSELMOINTI.md) kuvaa lähtöversion lähdekoodin, nykyiset rajapinnat ja tallennuksen rajoitukset.
@@ -35,7 +37,12 @@ Käytä kehityksessä vain synteettistä aineistoa. Pidä oikeat kirjanpidot, to
 2. Tarkista [alustakohtaiset riippuvuudet](kitsas/kitsas.pro). Linuxissa tarvitset libzipin kehitystiedostot. Windowsissa tarkista OpenJPEG-kirjaston polut.
 3. Avaa [kitsasproject.pro](kitsasproject.pro) Qt Creatorissa, valitse työpöytäympäristön Qt 6 -käännöskokoonpano ja erillinen käännöshakemisto. Käännä `kitsas`-aliprojekti. Pelkän sovelluksen voi avata myös suoraan tiedostosta [kitsas/kitsas.pro](kitsas/kitsas.pro).
 
-CLI:n Nix-kehitysympäristö toteutetaan erikseen [tiketissä #2](https://github.com/satukoskinen/kitsas-mcp/issues/2).
+[CLI:n käännösohje](cli/README.md) kuvaa erillisen komentorivityökalun ja lukitun Nix-ympäristön. Aja repon juuresta `nix develop -c bash tools/check-qt.sh`.
+
+[Yhteinen eristetty testiajo](tests/README.md) luo synteettiset kopiot, vertaa saldot,
+viennit ja liitteet sekä kääntää ja testaa CLI:n yhdellä komennolla:
+`nix develop -c python3 -B tests/run.py`. Valitse Docker-työpöytäkoe mukaan komennolla
+`nix develop .#desktop-tests -c python3 -B tests/run.py --desktop`.
 
 ## Alkuperäinen ohjelmisto ja lisenssi
 
