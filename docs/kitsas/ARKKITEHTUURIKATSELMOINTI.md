@@ -101,6 +101,58 @@ Tietokantayhteys mahdollistaa omat laskelmat, mutta se ei yksin tarjoa valmista 
 
 Lähteet: [raportin laatijan valinta](../../kitsas/raportti/raportinlaatija.cpp), [pääkirjan laatija](../../kitsas/raportti/laatijat/laatijanpaakirja.cpp) ja [arkistoija](../../kitsas/arkistoija/arkistoija.cpp).
 
+## Luonnoksen työpöytäkoe
+
+[Tiketin #4](https://github.com/satukoskinen/kitsas-mcp/issues/4) koe käyttää Kitsasta 5.12 (forkin lähtökohta `fa34d151`, skeema 24), Debian 13 arm64:ää ja Qt 6.8.2:ta. **Luonnos, sen viennit ja alkuperäinen liite tallentuivat kantaan heti.** Tammikuun kirjattu saldo, päiväkirja, pääkirja, ALV-laskelma ja avoimet erät muuttuivat vasta Valmis-toiminnolla.
+
+### Toistaminen
+
+Aja repon juuresta paikallisella Linux-kontteja ajavalla Docker-palvelulla. Nix-ympäristö tarjoaa Docker-asiakkaan. Jos se on jo asennettu, komento on `bash tests/drafts/run.sh`.
+
+```sh
+nix develop .#desktop-tests -c bash tests/drafts/run.sh
+```
+
+[Ajuri](../../tests/drafts/run.sh) käyttää [työpöytäkokeen kuvaa](../../tests/desktop/Dockerfile). Se linkittää [testiohjaimen](../../tests/drafts/probe.cpp) Desktopin käännettyihin objekteihin [erillisellä koontiohjeella](../../tests/drafts/probe.mk). Koe ajetaan ilman verkkoa ja isäntäkoneen hakemistojakoja. [Testi](../../tests/drafts/exercise.py) tarkistaa eristyksen ja tyhjän viimeksi avattujen listan ennen käynnistystä. Se luo [synteettisestä esimerkistä](../mcp/ESIMERKKI.md) jokaiselle tapaukselle oman kopion ja tarkistaa lopuksi lähtötiedoston tavut.
+
+Ohjain syöttää viennit kirjausnäkymän tositemalliin ja käyttää näkymän liitetoimintoa, tallennuspainikkeita ja poistokomentoa. Tallennusten välillä Desktop suljetaan ja kopio avataan uudessa prosessissa. Avattu luonnos muokataan vaihtamalla sen otsikko. Muokatusta luonnoksesta tehdään erilliset kopiot poistoon ja viimeistelyyn. Jokaisen viiden vaiheen mittaus ja tilikauden lukitseminen tehdään vielä omassa kopiossaan.
+
+### Tulokset
+
+Tapahtumapäivä on 4.1.2027, pankkitilin 1910 alkusaldo 1 000,00 € ja mittausjakso tammikuu 2027. Kaikissa kolmessa tapauksessa käytetään muistiotositetta ja yhtä synteettistä PDF-liitettä. ALV-tapauksessa otetaan lisäksi käyttöön asetus `AlvVelvollinen=ON`.
+
+| Tapaus ja viennit | Pankkisaldo, kun tosite on valmis | Päiväkirjan ja pääkirjan tapahtumarivejä kummassakin | Maksettava ALV | Avoin saaminen |
+|---|---:|---:|---:|---:|
+| Palvelumaksu, debet 8560 ja kredit 1910, 12,60 € | 987,40 € | 2 | 0 € | 0 € |
+| Verollinen myynti, debet 1910 125,50 €, kredit 3000 100 € ja 2939 25,50 € | 1 125,50 € | 3 | 25,50 € | 0 € |
+| Avoin erä, debet 1701 ja kredit 3000, 100 € | 1 000,00 € | 2 | 0 € | 100 € |
+
+Ennen luontia, luonnoksen uudelleenavauksessa, otsikon muutoksen jälkeen ja poistetussa haarassa pankkisaldo oli 1 000,00 €. Kummassakaan raportissa ei näkynyt testivientejä. Maksettava ALV oli 0 € ja avoimia eriä oli nolla. Raporteista laskettiin testiselitteen esiintymät CSV-tulosteissa. ALV mitattiin [AlvLaskelmasta](../../kitsas/alv/alvlaskelma.cpp#L684) ja myyntisaaminen [avoimien erien kyselystä](../../kitsas/sqlite/routes/eraroute.cpp#L35). Koe ei kata laskun lähettämistä, suorituksen kohdistamista tai veroilmoituksen antamista.
+
+| Toiminto | Tositerivin tila | Tunniste | Tietokannan sisältö |
+|---|---|---|---|
+| Luonti ja uudelleenavaus | 50 | 0 | Sisäinen id 2, viennit ja yksi PDF |
+| Otsikon muutos | 50 | 0 | Sama id, uusi otsikko ja samat liitetavut |
+| Poisto | 0 | 0 | Tositerivi, viennit ja liite säilyivät |
+| Valmis | 100 | 1 | Sama id, numeroitu tosite ja yksi liite |
+
+[Poisto](../../kitsas/sqlite/routes/tositeroute.cpp#L169) muuttaa tilaa. Pelkkä rivin tai liitteen löytyminen ei osoita aktiivista luonnosta. [Numerointi](../../kitsas/sqlite/routes/tositeroute.cpp#L221) on erotettava pysyvästä tunnistamisesta.
+
+**Tilikauden sai lukittua myös luonnoksen ollessa kesken.** [Tilinpäätösdialogin](../../kitsas/arkisto/tilinpaattaja.cpp#L126) lukituspainike oli käytössä jokaisessa 15 mittauksessa. Ohjain hyväksyi varoitukset, vahvisti lukituksen ja kieltäytyi arkiston muodostamisesta. Asetus `TilitPaatetty` muuttui arvoon `2027-12-31`. Koe koskee paikallista tilikauden lukitusta. Keskeneräisten luonnosten käsittely lukituksen jälkeen ja muut kausilukot vaativat erillisen kokeen.
+
+### Kokeen rajoitukset
+
+Testiohjaimen varhaisessa versiossa liite lisättiin suoraan `LiitteetModel::lisaa`-kutsulla ja kirjausnäkymää käytettiin ilman sen normaalia alustusta. Palvelumaksun luonnoksen tallennuksen jälkeen prosessin odotettiin sulkeutuvan normaalisti, mutta kahdessa ajossa havaittiin muistinhallintavirhe (`corrupted double-linked list` tai `double free or corruption`). Voit tutkia havaintoa eristetyssä koontiversiossa jättämällä ohjaimen `form->tyhjenna()`-kutsun pois ja korvaamalla `form->lisaaLiiteDatasta`-kutsun mallin `lisaa`-kutsulla samoilla PDF-tavuilla ja nimellä. Lisää tätä varten otsaketiedosto `liite/liitteetmodel.h`.
+
+Lopullinen koe alustaa näkymän ja käyttää sen omaa liitepolkua. Kaksi kokonaista ajoa valmistui ilman kyseistä virhettä. Syy jäi avoimeksi. Havaintoa ei ole vahvistettu muuttamattoman alkuperäisen Kitsaan tavallisessa käytössä.
+
+### Johtopäätökset automaatiolle
+
+- Käytä nykyistä tositemallia ja tarkistuksia. [Valmis](../../kitsas/kirjaus/kirjauswg.cpp#L279) sisältää käyttäjän vahvistuksia. Erota vain automaation tarvitsema tarkistus käyttöliittymästä ja palauta epäselvyys virheenä. Pakota luonnostila Desktopissa.
+- Tarkista avoin kausi uudelleen tallennettaessa ja näytä käyttäjälle keskeneräiset työt ennen lukitusta. Kokeen perusteella ei voi luottaa siihen, että luonnos itsessään estäisi lukituksen.
+- Tarkista omistajuus, tila ja versio ennen korjausta. Säilytä tieto käyttäjän poistosta, jotta samaa työtä ei luoda vahingossa uudelleen.
+- Todenna erikseen liitteen ja tositteen yhteinen peruminen sekä SQL-virheet. [Liitteen kohdistus](../../kitsas/sqlite/routes/tositeroute.cpp#L397) ja [vahvistus](../../kitsas/sqlite/routes/tositeroute.cpp#L432) eivät tarkista kaikkia paluuarvoja. Onnistunut normaalitapaus ei osoita katkoturvallisuutta.
+
 ## Havainnot jatkokehitystä varten
 
 Paikallinen [SQLiteModel](../../kitsas/sqlite/sqlitemodel.cpp#L174) pyytää yksinomaista lukitusta normaalissa julkaisuversiossa. Synteettisessä SQLite 3.43.2 -kokeessa WAL-tilassa toinen yhteys samassa prosessissa sai virheen `database is locked` myös vahvistuksen jälkeen. Aktiivinen yhteys sai tiedot luettua. Koe koski SQLitea, ei valmista IPC-integraatiota.
