@@ -48,6 +48,10 @@ Työjakso tarkoittaa yhtä käyttäjän aloittamaa valmistelutehtävää samassa
 
 ## Muutosten suoja
 
+Skeemassa 24 ei ole tositteen versiosaraketta eikä yleistä muutoslaskuria. Ratkaise #14:ssä, säilyvätkö omistaja, työjakso, versio ja operaation avain tuloksineen tositteen JSONissa ja lokissa vai tarvitaanko oma taulu samassa kannassa. Vaadi yhteinen transaktio tositteen kanssa. Testaa ennen #16:ta myös alkuperäisen Kitsaan tallennus ja varmistuksesta palautus (#8).
+
+Varmistuksen jälkeen tarkista lähtötila kirjoituslukon alla (#11). SQLite-yhteyden `PRAGMA data_version` ei yksin tunnista saman yhteyden kirjoituksia. Kokeile kaikkien Desktopin kirjoitusten sarjallistamista ja niiden mukana päivittyvää muutoslaskuria. Uusi varmistus myös uudelleenavauksen jälkeen. Mittaa jo tässä vaiheessa suuren synteettisen aineiston varmistusaika ja muistihuippu ennen laajempaa koetta (#52).
+
 Desktop säilyttää pysyvän sidoksen kohteen, valtuutetun asiakkaan, työjakson, lähderivin ja syntyneen tositteen välillä. Selvitä ensin, riittävätkö Kitsaan metatiedot ja tositeloki sidoksen säilyttämiseen myös poistossa ja uudelleenavauksessa. Istunto on tilapäinen. Uusi istunto vaatii saman asiakkaan tunnistuksen ja käyttäjän luvan. Chat-historia, selite tai tositenumero ei osoita omistajuutta.
 
 Sarjallista tarkistus ja tallennus muiden kirjoitusten kanssa. Vertaa pyynnön versiota sekä viimeksi avustajan tallentamaa versiota nykyiseen tositteeseen vienteineen ja liitteineen. Myös käyttäjän muokkaus ja poisto on havaittava. Uudelleenluku ei anna avustajalle oikeutta ylikirjoittaa käsin muutettua luonnosta. Jos jatkuvuutta ei voi osoittaa esimerkiksi palautuksen jälkeen, estä muutos. Avustajalla ei ole poisto- tai viimeistelytoimintoa.

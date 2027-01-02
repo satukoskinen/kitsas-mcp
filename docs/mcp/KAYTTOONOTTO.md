@@ -12,6 +12,8 @@ Tämä on suunniteltu käyttäjäpolku. Asennuspaketteja ei ole vielä julkaistu
 
 ## Esimerkki palvelumaksusta
 
+Kaavio kuvaa tilihakua tukevaa vaihetta (#13, M4). Ensimmäisessä kokeessa (#26) anna mallille synteettisen aineiston tilit 8560 ja 1910 ohjeessa. Käytössä ovat vain `get_status` ja `drafts_create`.
+
 [#1:n esimerkissä](https://github.com/satukoskinen/kitsas-mcp/issues/1) Esimerkki Osuuskunnan tililtä veloitetaan 4.1.2027 palvelumaksu 12,60 €. Tässä harjoituksessa lisätään erillinen kuvitteellinen pankin maksukuitti samasta veloituksesta. Kuitti ei kuulu generaattorin aineistoon. Käytä harjoitukseen uutta eristettyä kopiota.
 
 ```mermaid
