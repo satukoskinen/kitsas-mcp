@@ -6,6 +6,9 @@ Aja komento repon juuresta Bashilla. Tarvitset Gitin, tarin, Docker CLI:n ja kä
 bash tests/desktop/run.sh
 ```
 
+Työpöytäkokeen voi valita myös [yhteiseen testiajoon](../README.md):
+`nix develop .#desktop-tests -c python3 -B tests/run.py --desktop`.
+
 Ensimmäinen ajo hakee Debianin ja käännösriippuvuudet verkosta ja kääntää Kitsaan neljällä rinnakkaisella työllä. Varaa useita minuutteja. Docker voi käyttää käännöstä uudelleen, kun sovelluksen lähteet ja rakennusohje eivät muutu. Tuloskuva jää paikalliseen välimuistiin.
 
 Rakennukseen kopioidaan Gitin seuraamat tiedostot hakemistosta `kitsas/` työpuun nykyisessä muodossa. Myös paikalliset muutokset tulevat mukaan. Lisää uudet lähdetiedostot Gitin seurantaan ennen niiden testaamista. Generaattori ja testin omat tiedostot siirretään erikseen vakiosyötteestä.
